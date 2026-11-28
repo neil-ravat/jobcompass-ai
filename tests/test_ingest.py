@@ -141,3 +141,25 @@ def test_rate_limited_status_stops_run_and_preserves_snapshot(tmp_path, monkeypa
     with pytest.raises(himalayas.RetryDeferred):
         ingest(tmp_path, now=now + timedelta(minutes=11))
     assert (tmp_path / "jobs.json").read_bytes() == original
+
+
+@pytest.mark.parametrize("checked", [None, "bad", "2026-11-17T00:00:00", "2099-01-01T00:00:00+00:00"])
+def test_invalid_or_future_saved_verification_is_rechecked(tmp_path, monkeypatch, raw_job, now, checked):
+    _, detail = clients(monkeypatch, raw_job)
+    original = ingest(tmp_path, now=now)
+    original["records"][0]["status_checked_at"] = checked
+    (tmp_path / "jobs.json").write_text(json.dumps(original))
+    result = ingest(tmp_path, now=now + timedelta(minutes=1))
+    assert detail.call_count == 2
+    assert result["freshness_counts"]["current"] == 1
+    assert result["records"][0]["first_seen_at"] == original["records"][0]["first_seen_at"]
+
+
+def test_partial_feed_does_not_convert_known_closure_to_unverified(tmp_path, monkeypatch, raw_job, now):
+    browse, detail = clients(monkeypatch, raw_job)
+    detail.return_value = None
+    ingest(tmp_path, now=now)
+    browse.return_value = {"jobs": [], "nextCursor": "more"}
+    result = ingest(tmp_path, now=now + timedelta(hours=25))
+    assert result["records"][0]["status"] == "closed"
+    assert result["freshness_counts"]["inactive"] == 1

@@ -1,19 +1,34 @@
 """Small synchronous client for the official Himalayas APIs."""
 
-import os
 import random
 import re
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 import requests
+from .environment import secret_value
 
 JOBS_ENDPOINT = "https://himalayas.app/jobs/api"
 MAX_ATTEMPTS = 3
 MAX_RETRY_WAIT = 30
 _last_request_at = None
+_request_statistics = ContextVar("request_statistics", default=None)
+
+
+@contextmanager
+def request_statistics():
+    """Per-run numeric diagnostics, without URLs, credentials or payloads."""
+    stats = {"requests": 0, "retries": 0, "rate_limit_responses": 0,
+             "transient_errors": 0, "retry_wait_seconds": 0.0, "deferred_seconds": None}
+    token = _request_statistics.set(stats)
+    try:
+        yield stats
+    finally:
+        _request_statistics.reset(token)
 
 
 class RetryDeferred(requests.RequestException):
@@ -49,24 +64,37 @@ def _retry_delay(response, attempt):
     else:
         delay = 2**attempt + random.uniform(0, 0.25)
     if delay > MAX_RETRY_WAIT:
+        if (stats := _request_statistics.get()) is not None:
+            stats["deferred_seconds"] = delay
         raise RetryDeferred(f"Source requested a {delay:.0f}s wait; try again later.", retry_after=delay)
+    if (stats := _request_statistics.get()) is not None:
+        stats["retry_wait_seconds"] += delay
     return delay
 
 
 def _request(url, **kwargs):
-    key = os.environ.get("HIMALAYAS_API_KEY")
+    key = secret_value("HIMALAYAS_API_KEY")
     if key:
         kwargs["headers"] = {"Authorization": f"Bearer {key}"}
     for attempt in range(MAX_ATTEMPTS):
         _wait_for_slot()
+        stats = _request_statistics.get()
+        if stats is not None:
+            stats["requests"] += 1
+            stats["retries"] += int(attempt > 0)
         try:
             response = requests.get(url, timeout=10, **kwargs)
         except (requests.Timeout, requests.ConnectionError):
+            if stats is not None:
+                stats["transient_errors"] += 1
             if attempt == MAX_ATTEMPTS - 1:
                 raise
             time.sleep(_retry_delay(None, attempt))
             continue
         if response.status_code in {429, 500, 502, 503, 504}:
+            if stats is not None:
+                stats["rate_limit_responses"] += int(response.status_code == 429)
+                stats["transient_errors"] += int(response.status_code != 429)
             if attempt < MAX_ATTEMPTS - 1:
                 time.sleep(_retry_delay(response, attempt))
                 continue

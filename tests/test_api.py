@@ -6,7 +6,6 @@ from fastapi.testclient import TestClient
 
 from jobcompass.api import app
 from jobcompass.normalize import normalize_job
-from jobcompass.store import load_snapshot
 
 
 @pytest.fixture

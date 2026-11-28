@@ -39,3 +39,5 @@ models/
 *.onnx
 *.safetensors
 *.pt
+
+.ruff_cache/

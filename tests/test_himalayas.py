@@ -162,3 +162,25 @@ def test_job_check_never_requests_an_arbitrary_host(http_get):
     with pytest.raises(ValueError):
         himalayas.fetch_job("https://example.invalid/companies/test/jobs/test")
     http_get.assert_not_called()
+
+
+def test_per_run_retry_statistics_are_numeric_and_reset(http_get):
+    limited = Mock(spec=requests.Response)
+    limited.status_code, limited.headers = 429, {"Retry-After": "7"}
+    http_get.side_effect = [limited, http_get.return_value]
+    with himalayas.request_statistics() as stats:
+        himalayas.fetch_page()
+    assert stats == {"requests": 2, "retries": 1, "rate_limit_responses": 1,
+                     "transient_errors": 0, "retry_wait_seconds": 7, "deferred_seconds": None}
+    with himalayas.request_statistics() as clean:
+        assert clean["requests"] == clean["retries"] == 0
+
+
+def test_deferred_wait_is_recorded_without_retry(http_get):
+    http_get.return_value.status_code = 429
+    http_get.return_value.headers = {"Retry-After": "3600"}
+    with himalayas.request_statistics() as stats:
+        with pytest.raises(himalayas.RetryDeferred):
+            himalayas.fetch_page()
+    assert stats["requests"] == stats["rate_limit_responses"] == 1
+    assert stats["retries"] == 0 and stats["deferred_seconds"] == 3600

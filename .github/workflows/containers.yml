@@ -1,0 +1,44 @@
+name: Containers and PostgreSQL integration
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'codex/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: containers-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  linux-amd64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record runner and Docker platform
+        run: |
+          uname -m
+          docker version
+          docker compose version
+      - name: Build and run all regressions in disposable PostgreSQL
+        run: python3 ci/run_integration.py --platform linux/amd64
+      - name: Scan application and PostgreSQL image advisories
+        if: ${{ !cancelled() }}
+        run: |
+          python3 ci/install_tools.py trivy
+          python3 ci/scan_images.py --platform linux/amd64
+      - name: Upload test and advisory evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-amd64-evidence
+          path: |
+            data/ci/reports/pytest-amd64.xml
+            data/ci/reports/integration-amd64.json
+            data/ci/reports/trivy-*.json
+            data/ci/reports/image-summary-amd64.json
+          retention-days: 7
+          if-no-files-found: warn

@@ -1,116 +1,57 @@
-# Local environment configuration and publication safety
+# Environment configuration
 
-The backend entry points load only the repository-root `.env`. Exported process
-values win, including an explicitly empty `DATABASE_URL`. Values are parsed as
-data: no shell execution, variable expansion or parent-directory search. The
-Streamlit HTTP client loads only `JOBCOMPASS_API_URL`; it does not import database
-or provider credentials from the file. Restart services after changing settings.
+The container quick start generates separate random credentials with
+`scripts/container_setup.py`; native `.env*` files are never loaded by Compose.
+Use `--env-file /dev/null` consistently. See [the container runbook](CONTAINERS.md)
+for secret-file permissions, backup, alternate ports and recovery.
 
-## Configuration inventory
+Native development uses ignored mode-0600 profiles:
 
-| Variable | Consumer and purpose |
+| File | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Backend PostgreSQL endpoint/database; blank explicitly selects JSON storage. Keep the password out of the URL. |
-| `PGPASSWORD` | Native PostgreSQL driver authentication. Compose injects it into API/worker and maps it to the database container's `POSTGRES_PASSWORD`. |
-| `TEST_DATABASE_URL` | Dedicated PostgreSQL integration-test database; its name must end in `_test`. |
-| `JOBCOMPASS_DATA_DIR` | Backend snapshots, source/status caches and local vector-index files. |
-| `JOBCOMPASS_MODEL_CACHE` | Local FastEmbed model cache. |
-| `JOBCOMPASS_HOST` | Native FastAPI bind address through `python -m jobcompass.serve`; defaults to loopback. |
-| `JOBCOMPASS_PORT` | Native FastAPI port and Compose's loopback-only published API port. |
-| `JOBCOMPASS_API_URL` | Streamlit's HTTP backend URL; must not contain credentials. |
-| `HIMALAYAS_API_KEY` | Optional source Authorization header; absent for the verified public-source setup. |
-| `OPENAI_API_KEY` | Optional LLM Authorization header; never required for core search. |
-| `OPENAI_MODEL` | Existing optional LLM model selection. |
-| `PYTHON_DOTENV_DISABLED` | Set to `1` to disable local file loading; Compose uses injected values and tests isolate local configuration. |
+| `.env` | API reader credentials and shared local settings |
+| `.env.writer` | Ingestion writer's password-free URL and password |
+| `.env.migrate` | Migration role connection |
+| `.env.admin` | Explicit administrator-only provisioning/recovery |
+| `.env.test` | Dedicated `_test` database credentials |
+| `.env.frontend` | Only `JOBCOMPASS_API_URL` |
 
-Compose's `POSTGRES_USER` and `POSTGRES_DB` are fixed non-secret container
-initialization identifiers. `POSTGRES_PASSWORD` is derived at runtime from
-`PGPASSWORD`, not a second credential stored in source. Container data/model paths
-remain `/app/data` and `/app/data/models`; native path settings do not remap volumes.
-Streamlit's own loopback address and port remain in `.streamlit/config.toml`.
-Standard framework, Python and libpq environment options are not additional
-JobCompass-specific settings.
+Use [.env.example](../.env.example) as a safe reference; never overwrite a working
+private profile blindly. Native provisioning is documented in
+[database security](DATABASE_SECURITY.md). Credentials belong in their dedicated
+profile or mounted secret file, never in source, connection URLs, command-line
+arguments, image layers or reports. The frontend never parses backend profiles.
 
-## Local setup
+| Setting | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Selected role's password-free PostgreSQL URL |
+| `PGPASSWORD` / `PGPASSWORD_FILE` | Native password / container-mounted password |
+| `POSTGRES_PASSWORD_FILE` | Container DB administrator secret file |
+| `TEST_DATABASE_URL`, `TEST_{MIGRATE,WRITER,READER}_URL` | Dedicated test-role URLs |
+| `TEST_{MIGRATE,WRITER,READER}_PASSWORD[_FILE]` | Dedicated test-role passwords |
+| `JOBCOMPASS_DATA_DIR`, `JOBCOMPASS_MODEL_CACHE` | Local snapshots and model cache |
+| `JOBCOMPASS_HOST`, `JOBCOMPASS_PORT` | Native FastAPI loopback listener |
+| `JOBCOMPASS_API_URL` | Streamlit backend HTTP URL |
+| `JOBCOMPASS_FRONTEND_PORT` | Compose frontend host-loopback port |
+| `JOBCOMPASS_CONTAINER_SECRETS`, `JOBCOMPASS_CONTAINER_SEED` | Private secret/optional genuine seed directories |
+| `JOBCOMPASS_SEED_DIR` | Bootstrap input inside the container |
+| `JOBCOMPASS_REFRESH_INTERVAL` | Worker loop interval; existing TTL/Retry-After rules still apply |
+| `OPENAI_API_KEY[_FILE]`, `OPENAI_MODEL` | Optional LLM configuration; never required by core search or CI |
+| `HIMALAYAS_API_KEY[_FILE]` | Optional source credential |
+| `PYTHON_DOTENV_DISABLED` | Disable application profile loading |
+| `JOBCOMPASS_CI` | Also prevents test configuration from reading `.env.test` |
+| `HF_HUB_OFFLINE`, `HF_HUB_DISABLE_TELEMETRY` | Offline model behavior / telemetry control |
 
-This workspace already has a real `.env` with mode `600` and a generated database
-password configured on its isolated local PostgreSQL cluster. Optional provider
-keys were not available and were not added. The native cluster now requires SCRAM
-password authentication on TCP and local sockets; it listens only on loopback.
+Files are parsed as data without shell evaluation or interpolation; exported
+values win. Mounted secret-file values take precedence over plain password/key
+values. Restart the affected process after a credential change. Changing a file
+alone does not rotate an existing PostgreSQL role's password.
 
-On another checkout, create a private file and edit values locally:
+CI creates its own random credentials in a temporary private directory, uses only
+an isolated internal network and dedicated `jobcompass_test` database, and removes
+its own resources afterward. It never mounts a developer `.env` file, real job
+snapshot or model cache. See [CI verification](CI.md).
 
-```bash
-umask 077
-cp .env.example .env
-chmod 600 .env
-```
-
-Do not overwrite an existing `.env`. Enter your database's real password locally
-in `PGPASSWORD`; the template deliberately leaves it blank. Use the fresh
-PostgreSQL setup in README if the database does not exist. Editing the file does
-not change an existing database password. Never paste credentials into chat,
-commit them, use shell `source`/`set -x`, or print the environment for debugging.
-
-From the repository root, after PostgreSQL is running:
-
-```bash
-uv sync --locked --all-extras
-.venv/bin/python -m jobcompass.manage migrate
-bash scripts/demo.sh
-# In another terminal:
-.venv/bin/python -m streamlit run frontend/app.py
-```
-
-`demo.sh` starts the existing API/worker with a restrictive file-creation mask and
-preserves source refresh limits. To start only the API, use
-`.venv/bin/python -m jobcompass.serve`. The raw Uvicorn CLI still loads database/API
-settings when importing the app, but its CLI controls the bind address and port.
-
-The core application works without either optional provider key. To explicitly
-choose JSON storage despite an existing `.env`, run `DATABASE_URL= bash scripts/demo.sh`.
-
-## Tests and Docker
-
-```bash
-.venv/bin/python -m pytest -q
-docker compose --env-file .env config --quiet
-docker compose build
-```
-
-Tests load only `TEST_DATABASE_URL` and `PGPASSWORD` from the local file; they
-disable application file loading and clear application/provider settings. Mocked
-provider tests use ephemeral generated tokens and make no real provider requests.
-Without a dedicated test URL the four PostgreSQL integration tests skip.
-
-Compose reads `.env` for runtime interpolation and injects only each service's
-needed variables. Do not print plain `docker compose config`, `docker inspect`,
-environment dumps or traced commands: runtime configuration can contain secrets.
-Use `config --quiet` for validation. A missing/empty password fails Compose
-validation. For a new volume, the database initializes with the configured password;
-an existing volume retains its old password until explicitly rotated.
-
-The Docker build receives only the backend Python source, migrations and dependency
-inputs. `.env`, frontend secrets, Git history, runtime data, caches and logs are
-excluded from the context; credentials are not build arguments or image ENV values.
-Runtime environment credentials remain visible to the local process owner and
-Docker administrators. This is a private local configuration, not a production
-secret-management or deployment design. The existing local database role remains
-an administrative development role; production privileges need a separate review.
-
-## Before publishing
-
-- Keep `.env.example` credential fields empty. Only that root template is exempt
-  from environment-file ignore rules.
-- Check `git status --short`, `git diff --cached --stat` and the staged file list.
-- Use `git check-ignore` for real/nested environment files, Streamlit secrets,
-  private keys, local databases, model caches and logs. Never force-add them.
-- Run Gitleaks with full redaction over all history and the staged/public tree.
-  Keep raw audit evidence under ignored `data/evidence/security/`.
-- If a real credential is found in history, stop publication, rotate/revoke it,
-  and plan history remediation. Deleting the current file is insufficient. Do not
-  rewrite shared history or force-push without explicit authorization.
-
-The checked behavior follows the official [python-dotenv documentation](https://bbc2.github.io/python-dotenv/),
-[Compose interpolation documentation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)
-and [PostgreSQL environment-variable documentation](https://www.postgresql.org/docs/16/libpq-envars.html).
+Before publication, inspect the intended Git tree/history and run redacted secret
+scans. Current-file sanitization does not erase older public history. Never
+force-push or rewrite shared history without explicit authorization.

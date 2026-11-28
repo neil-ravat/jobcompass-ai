@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+import subprocess
 
 import requests
 from playwright.sync_api import expect, sync_playwright
@@ -36,10 +37,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:8501')
     parser.add_argument('--api', default='http://127.0.0.1:8765')
+    parser.add_argument('--api-container', help='Inspect the actual internal API through docker exec, without publishing its port')
     parser.add_argument('--output', type=Path, default=Path('data/evidence/frontend'))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    response = requests.get(args.api + '/recommendations', timeout=15)
+    def api_get(path, **kwargs):
+        if not args.api_container:
+            return requests.get(args.api + path, **kwargs)
+        url = requests.Request('GET', 'http://127.0.0.1:8000' + path, params=kwargs.get('params')).prepare().url
+        code = ('import requests,sys,json; r=requests.get(sys.argv[1],timeout=45); '
+                'print(json.dumps({"status":r.status_code,"text":r.text}))')
+        result = subprocess.run(['docker', 'exec', args.api_container, 'python', '-c', code, url],
+                                check=True, capture_output=True, text=True, timeout=60)
+        value = json.loads(result.stdout)
+        response = requests.Response()
+        response.status_code, response._content = value['status'], value['text'].encode()
+        response.url = url
+        return response
+    response = api_get('/recommendations', timeout=15)
     response.raise_for_status()
     baseline = response.json()
     assert baseline['items'], 'The real corpus must contain a currently verified job for this acceptance check.'
@@ -89,7 +104,7 @@ def main():
         page.get_by_label('Keywords or skills', exact=True).fill(query)
         expect(page.locator('.applied-summary')).not_to_contain_text(query)
         page.get_by_role('button', name='Search jobs').click()
-        expected = requests.get(args.api + '/recommendations', params={'q': query, 'remote_only': True}, timeout=30).json()
+        expected = api_get('/recommendations', params={'q': query, 'remote_only': True}, timeout=30).json()
         expect(page.locator('.st-key-applied_filters')).to_contain_text(query)
         expect(page.locator('.applied-summary')).to_contain_text('Keywords:')
         expect(page.locator('.section-heading h2')).to_have_text(f"{expected['total']} {'job' if expected['total'] == 1 else 'jobs'}")
@@ -101,7 +116,7 @@ def main():
         page.get_by_role('button', name='Search jobs').click()
         expect(page.locator('.st-key-applied_filters')).to_contain_text('Semantic match')
         page.get_by_role('tab', name='Why this match').click()
-        semantic = requests.get(args.api + '/search', params={'q': query, 'remote_only': True}, timeout=45)
+        semantic = api_get('/search', params={'q': query, 'remote_only': True}, timeout=45)
         semantic.raise_for_status()
         expect(page.locator('.score-summary strong')).to_have_text(f"{semantic.json()['items'][0]['score']:.2f}")
         expect(page.locator('.score-row').filter(has_text='Semantic')).to_be_visible()
@@ -115,7 +130,7 @@ def main():
         country_input.fill('India')
         page.get_by_role('option', name='India', exact=True).click()
         page.get_by_role('button', name='Search jobs').click()
-        country = requests.get(args.api + '/recommendations', params={'country': 'IN', 'remote_only': True}, timeout=20).json()
+        country = api_get('/recommendations', params={'country': 'IN', 'remote_only': True}, timeout=20).json()
         expect(page.locator('.section-heading h2')).to_have_text(f"{country['total']} {'job' if country['total'] == 1 else 'jobs'}")
         evidence['checks'].append('Country filter total matches the real API')
         expect(page.locator('.applied-summary')).to_contain_text('Country: India')
@@ -129,7 +144,7 @@ def main():
         page.get_by_role('combobox', name='Pay period', exact=True).click()
         page.get_by_role('option', name='Annual', exact=True).click()
         page.get_by_role('button', name='Search jobs').click()
-        salary = requests.get(args.api + '/recommendations', params={'min_salary': 100000, 'currency': 'USD', 'salary_period': 'annual'}, timeout=20).json()
+        salary = api_get('/recommendations', params={'min_salary': 100000, 'currency': 'USD', 'salary_period': 'annual'}, timeout=20).json()
         expect(page.locator('.section-heading h2')).to_have_text(f"{salary['total']} {'job' if salary['total'] == 1 else 'jobs'}")
         evidence['checks'].append('Salary units validation and valid salary filtering match the real API')
         expect(page.locator('.applied-summary')).to_contain_text('Minimum salary: USD 100,000 / year')

@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 
-def connect(dsn=None):
+def connect(dsn=None, *, password=None):
     try:
         import psycopg
     except ImportError as error:
@@ -15,12 +15,16 @@ def connect(dsn=None):
     dsn = dsn or os.environ.get("DATABASE_URL")
     if not dsn:
         raise RuntimeError("DATABASE_URL is not configured")
-    return psycopg.connect(dsn, connect_timeout=5)
+    if password is None and os.environ.get("PGPASSWORD_FILE"):
+        from .environment import secret_value
+        password = secret_value("PGPASSWORD")
+    options = {"password": password} if password is not None else {}
+    return psycopg.connect(dsn, connect_timeout=5, **options)
 
 
-def migrate(dsn=None):
+def migrate(dsn=None, *, password=None):
     applied = []
-    with connect(dsn) as conn:
+    with connect(dsn, password=password) as conn:
         conn.execute("SELECT pg_advisory_xact_lock(174204)")
         conn.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, checksum TEXT NOT NULL, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())")
         for path in sorted((Path(__file__).resolve().parent.parent / "migrations").glob("*.sql")):

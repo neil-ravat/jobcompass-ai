@@ -70,3 +70,43 @@ def test_api_launcher_rejects_bad_port_without_echoing_value(env_file, monkeypat
     monkeypatch.setenv("JOBCOMPASS_PORT", port)
     with pytest.raises(SystemExit, match="JOBCOMPASS_PORT must be an integer from 1 to 65535"):
         serve.main()
+
+
+@pytest.mark.parametrize("profile", ["writer", "migrate"])
+def test_profiles_load_only_their_own_credentials(env_file, monkeypatch, profile):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("PGPASSWORD", raising=False)
+    env_file.write_text("DATABASE_URL=reader-url\nPGPASSWORD=reader-test-only\nJC_TEST_VALUE=shared\n")
+    env_file.with_name(f".env.{profile}").write_text(f"DATABASE_URL={profile}-url\nPGPASSWORD={profile}-test-only\n")
+    env_file.with_name('.env.admin').write_text("JC_TEST_LITERAL=must-not-load\n")
+    environment.load_environment(profile=profile)
+    assert os.environ["DATABASE_URL"] == f"{profile}-url"
+    assert os.environ["PGPASSWORD"] == f"{profile}-test-only"
+    assert os.environ["JC_TEST_VALUE"] == "shared" and "JC_TEST_LITERAL" not in os.environ
+
+
+def test_missing_writer_profile_cannot_fall_back_to_reader_or_json(env_file, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("PGPASSWORD", raising=False)
+    env_file.write_text("DATABASE_URL=reader-url\nPGPASSWORD=test-only\n")
+    with pytest.raises(RuntimeError, match="refusing"):
+        environment.load_environment(profile="writer")
+    assert "PGPASSWORD" not in os.environ
+
+
+def test_explicit_exported_json_override_survives_profile_loading(env_file, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "")
+    env_file.write_text("DATABASE_URL=reader-url\nPGPASSWORD=test-only\n")
+    environment.load_environment(profile="writer")
+    assert os.environ["DATABASE_URL"] == ""
+
+
+def test_frontend_profile_never_reads_backend_file(env_file, monkeypatch):
+    monkeypatch.delenv("JOBCOMPASS_API_URL", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    reader = Mock(return_value={"JOBCOMPASS_API_URL": "http://127.0.0.1:8765", "DATABASE_URL": "must-not-export"})
+    monkeypatch.setattr(environment, "dotenv_values", reader)
+    environment.load_environment(profile="frontend")
+    reader.assert_called_once_with(env_file.with_name('.env.frontend'), interpolate=False)
+    assert os.environ['JOBCOMPASS_API_URL'] == 'http://127.0.0.1:8765'
+    assert 'DATABASE_URL' not in os.environ

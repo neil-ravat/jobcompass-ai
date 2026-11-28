@@ -10,9 +10,10 @@ import requests
 
 from . import himalayas
 from .normalize import normalize_job
+from .runtime import writer_lock
+from .freshness import classify_job_freshness, freshness_counts, status_check_is_recent
 
 FEED_TTL = timedelta(hours=24)
-STATUS_TTL = timedelta(minutes=10)
 
 
 def _date(value):
@@ -70,6 +71,11 @@ def _feed(data_dir, limit, max_pages, now):
 
 
 def ingest(data_dir: Path, limit=20, max_pages=1, now=None) -> dict:
+    with writer_lock(data_dir):
+        return _ingest(data_dir, limit, max_pages, now)
+
+
+def _ingest(data_dir: Path, limit=20, max_pages=1, now=None) -> dict:
     """Ingest real API data. Tests replace the client; runtime never uses fixtures."""
     if type(limit) is not int or not 1 <= limit <= 20:
         raise ValueError("limit must be between 1 and 20")
@@ -107,7 +113,7 @@ def ingest(data_dir: Path, limit=20, max_pages=1, now=None) -> dict:
         status = "unverified"
         if job.expires_at is not None and job.expires_at <= now:
             status = "expired"
-        elif checked and timedelta(0) <= now - _date(checked) < STATUS_TTL:
+        elif status_check_is_recent(checked, now):
             status = old["status"]
             # Keep newer detail content when the daily feed is older.
             if old.get("raw_payload") and _date(old["fetched_at"]) >= job.fetched_at:
@@ -144,12 +150,13 @@ def ingest(data_dir: Path, limit=20, max_pages=1, now=None) -> dict:
 
     reconciled = feed["complete"] and not rejected and not status_errors
     for key, row in records.items():
-        if row.get("expires_at") and _date(row["expires_at"]) <= now:
+        classification = classify_job_freshness(row, now)
+        if classification == "expired":
             row.update(status="expired", is_active=False)
         elif key not in candidates:
             if reconciled:
                 row.update(status="missing_from_feed", is_active=False)
-            elif not row.get("status_checked_at") or now - _date(row["status_checked_at"]) >= STATUS_TTL:
+            elif classification not in {"current", "inactive"}:
                 row.update(status="unverified", is_active=False)
 
     rows = [records[key] for key in sorted(records)]
@@ -168,6 +175,7 @@ def ingest(data_dir: Path, limit=20, max_pages=1, now=None) -> dict:
             "closed": sum(row["status"] == "closed" for row in rows),
             "unverified": sum(row["status"] == "unverified" for row in rows),
         },
+        "freshness_counts": freshness_counts(rows, now),
         "status_errors": status_errors, "rejected_records": rejected, "records": rows,
     }
     _save(data_dir / "jobs.json", result)

@@ -7,7 +7,7 @@ import requests
 
 from jobcompass.environment import load_environment
 
-load_environment({"JOBCOMPASS_API_URL"})
+load_environment({"JOBCOMPASS_API_URL"}, profile="frontend")
 
 ENDPOINTS = {"Keyword match": "/recommendations", "Semantic match": "/search", "Browse jobs": "/jobs"}
 

@@ -1,44 +1,130 @@
+x-app: &app
+  image: jobcompass-app:jc4b
+  pull_policy: never
+  user: "10001:10001"
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  restart: unless-stopped
+
 services:
   db:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    user: "999:999"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql:uid=999,gid=999,mode=3775
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
     environment:
       POSTGRES_USER: jobcompass
       POSTGRES_DB: jobcompass
-      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in your environment or private .env}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    secrets: [db_admin]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [database]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U jobcompass -d jobcompass"]
+      test: [CMD, pg_isready, -U, jobcompass, -d, jobcompass]
       interval: 5s
-      timeout: 5s
+      timeout: 3s
       retries: 10
+      start_period: 20s
+
+  bootstrap:
+    <<: *app
+    build:
+      context: .
+      target: application
+    restart: "no"
+    command: [python, -m, jobcompass.container_bootstrap]
+    environment:
+      DATABASE_URL: postgresql://jobcompass@db:5432/jobcompass
+    secrets: [db_admin, db_migrate, db_writer, db_reader]
+    volumes:
+      - job_data:/data
+      - model_cache:/models
+      - ${JOBCOMPASS_CONTAINER_SEED:-./data/container-seed}:/seed:ro
+    networks: [database]
+    depends_on:
+      db: {condition: service_healthy}
+
   api:
-    build: .
+    <<: *app
+    environment:
+      DATABASE_URL: postgresql://jobcompass_reader@db:5432/jobcompass
+      PGPASSWORD_FILE: /run/secrets/db_reader
+      HF_HUB_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    secrets: [db_reader]
+    volumes: [job_data:/data:ro, model_cache:/models:ro]
+    networks: [web, database]
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -m, jobcompass.container_health, api]
+      interval: 10s
+      timeout: 12s
+      retries: 3
+      start_period: 20s
+
+  frontend:
+    <<: *app
+    command: [python, -m, streamlit, run, frontend/app.py, --server.address=0.0.0.0, --server.port=8501]
+    environment:
+      JOBCOMPASS_API_URL: http://api:8000
     ports:
-      - "127.0.0.1:${JOBCOMPASS_PORT:-8765}:8000"
-    environment:
-      DATABASE_URL: postgresql://jobcompass@db:5432/jobcompass
-      PGPASSWORD: ${PGPASSWORD:?Set PGPASSWORD in your environment or private .env}
-      PYTHON_DOTENV_DISABLED: "1"
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4-mini}
-    volumes:
-      - ./data:/app/data
+      - "127.0.0.1:${JOBCOMPASS_FRONTEND_PORT:-8501}:8501"
+    networks: [web, edge]
     depends_on:
-      db:
-        condition: service_healthy
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -m, jobcompass.container_health, frontend]
+      interval: 10s
+      timeout: 12s
+      retries: 3
+      start_period: 20s
+
   refresh:
-    build: .
-    command: ["python", "-m", "jobcompass.worker", "--semantic"]
+    <<: *app
+    command: [python, -m, jobcompass.worker, --semantic]
     environment:
-      DATABASE_URL: postgresql://jobcompass@db:5432/jobcompass
-      PGPASSWORD: ${PGPASSWORD:?Set PGPASSWORD in your environment or private .env}
-      PYTHON_DOTENV_DISABLED: "1"
-      HIMALAYAS_API_KEY: ${HIMALAYAS_API_KEY:-}
-    volumes:
-      - ./data:/app/data
+      DATABASE_URL: postgresql://jobcompass_writer@db:5432/jobcompass
+      PGPASSWORD_FILE: /run/secrets/db_writer
+      JOBCOMPASS_REFRESH_INTERVAL: ${JOBCOMPASS_REFRESH_INTERVAL:-300}
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    secrets: [db_writer]
+    volumes: [job_data:/data, model_cache:/models]
+    networks: [database, source]
     depends_on:
-      db:
-        condition: service_healthy
+      bootstrap: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -m, jobcompass.container_health, worker]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 40s
+
+networks:
+  web: {internal: true}
+  database: {internal: true}
+  source: {}
+  edge: {}
 volumes:
   postgres_data:
+  job_data:
+  model_cache:
+secrets:
+  db_admin:
+    file: ${JOBCOMPASS_CONTAINER_SECRETS:-./data/container-secrets}/admin_password
+  db_migrate:
+    file: ${JOBCOMPASS_CONTAINER_SECRETS:-./data/container-secrets}/migrate_password
+  db_writer:
+    file: ${JOBCOMPASS_CONTAINER_SECRETS:-./data/container-secrets}/writer_password
+  db_reader:
+    file: ${JOBCOMPASS_CONTAINER_SECRETS:-./data/container-secrets}/reader_password

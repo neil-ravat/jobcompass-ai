@@ -1,6 +1,6 @@
 """Read-only FastAPI service over the ingestion snapshot."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 import os
 
 from fastapi import Depends, FastAPI, HTTPException, Query
@@ -11,7 +11,8 @@ from .store import StoreUnavailable, load_snapshot
 from .semantic import SemanticUnavailable, recommend_semantic
 from .agent import AgentRequest, AgentUnavailable, InvalidToolCall, interpret_query
 from .descriptions import plain_description
-from .environment import load_environment
+from .environment import load_environment, secret_value
+from .readiness import readiness
 
 load_environment()
 
@@ -46,6 +47,12 @@ def health():
         return {"status": "ok", "ready": True, "storage": storage, "stored_jobs": len(snapshot["records"])}
     except StoreUnavailable as error:
         return {"status": "ok", "ready": False, "storage": storage, "detail": str(error)}
+
+
+@app.get("/ready")
+def ready(capability: Literal["lexical", "semantic"] = "lexical"):
+    report = readiness(required=capability)
+    return JSONResponse(status_code=200 if report["ready"] else 503, content=report)
 
 
 def result_page(snapshot, params, recommendations=False):
@@ -91,8 +98,14 @@ def semantic_search(params: Annotated[SearchParams, Query()], snapshot: dict = D
 
 @app.post("/agent/query")
 def agent_query(request: AgentRequest):
-    params = interpret_query(request)
+    # Preserve the optional missing-key contract without making a provider call.
+    if not secret_value("OPENAI_API_KEY"):
+        raise AgentUnavailable("OPENAI_API_KEY is not configured. Deterministic and semantic search remain available.")
     snapshot = load_snapshot()
+    if request.mode == "hybrid":
+        from .semantic import check_index
+        check_index(filter_jobs(snapshot["records"], request.constraints or SearchParams(), keyword_mode="none"))
+    params = interpret_query(request)
     if request.mode == "hybrid":
         results = serialize_page(snapshot, params, recommend_semantic(snapshot["records"], params), mode="hybrid")
     else:

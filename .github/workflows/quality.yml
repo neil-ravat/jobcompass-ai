@@ -1,0 +1,91 @@
+name: Python quality and source security
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'codex/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHON_DOTENV_DISABLED: '1'
+  JOBCOMPASS_CI: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.10'
+          python-version: '3.14.10'
+          enable-cache: false
+      - name: Install locked application and QA dependencies
+        run: uv sync --locked --all-extras --group qa
+      - name: Check Python correctness
+        run: uv run --locked --group qa ruff check .
+      - name: Validate Compose and container security policy
+        run: |
+          docker compose --env-file /dev/null config --quiet
+          python ci/check_compose.py
+          python ci/check_publication.py
+      - name: Validate workflow syntax
+        run: |
+          python ci/install_tools.py actionlint
+          data/ci/tools/actionlint -shellcheck=""
+      - name: Run offline non-database regressions
+        run: |
+          mkdir -p data/ci/reports
+          uv run --locked --all-extras --group qa python -m pytest -q -ra -m 'not database' --junitxml=data/ci/reports/unit.xml
+      - name: Upload only test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-results
+          path: data/ci/reports/unit.xml
+          retention-days: 7
+          if-no-files-found: warn
+
+  source-security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.10'
+          python-version: '3.14.10'
+          enable-cache: false
+      - run: uv sync --locked --all-extras --group qa
+      - name: Scan reachable publication history for secrets
+        run: |
+          mkdir -p data/ci/reports
+          python ci/install_tools.py gitleaks
+          data/ci/tools/gitleaks git . --log-opts=HEAD --redact=100 --report-format=json --report-path=data/ci/reports/gitleaks.json
+      - name: Audit locked Python dependencies
+        if: ${{ !cancelled() }}
+        run: |
+          uv export --locked --all-extras --group qa --no-emit-project --format=requirements-txt -o data/ci/requirements.txt
+          uv run --locked --all-extras --group qa pip-audit --require-hashes --disable-pip -r data/ci/requirements.txt -f json -o data/ci/reports/dependencies.json
+      - name: Upload redacted findings
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source-security-findings
+          path: |
+            data/ci/reports/gitleaks.json
+            data/ci/reports/dependencies.json
+          retention-days: 7
+          if-no-files-found: warn

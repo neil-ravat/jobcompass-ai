@@ -10,8 +10,9 @@ import requests
 
 from .ingest import ingest
 from .environment import load_environment
+from .runtime import writer_lock, WriterBusy
 
-load_environment()
+load_environment(profile="writer")
 
 
 def main():
@@ -20,6 +21,15 @@ def main():
     parser.add_argument("--max-pages", type=int, default=1, help="Page cap (default: 1; usually a partial feed)")
     parser.add_argument("--data-dir", type=Path, default=Path(os.environ.get("JOBCOMPASS_DATA_DIR", "data")))
     args = parser.parse_args()
+    try:
+        with writer_lock(args.data_dir):
+            return run(args)
+    except WriterBusy:
+        print("Ingestion refused: another writer owns this data directory.", file=sys.stderr)
+        return 1
+
+
+def run(args):
     try:
         result = ingest(args.data_dir, args.limit, args.max_pages)
         if os.environ.get("DATABASE_URL"):

@@ -1,4 +1,3 @@
-import copy
 import os
 
 import pytest
@@ -68,3 +67,19 @@ def test_closed_status_and_expiry_are_preserved(db, snapshot):
     row = database.read_snapshot(db)["records"][0]
     assert row["status"] == "closed" and not row["is_active"]
     assert row["expires_at"] == snapshot["records"][0]["expires_at"]
+
+
+def test_readiness_uses_postgres_and_matching_vectors(db, snapshot, monkeypatch, now):
+    from jobcompass import readiness, semantic
+    monkeypatch.setenv("DATABASE_URL", db)
+    # Model I/O is isolated here; SQL storage and vector queries are real.
+    monkeypatch.setattr(semantic, "embedding_model", lambda **kwargs: object())
+    database.upsert_snapshot(snapshot, db)
+    result = readiness.readiness(now=now)
+    assert result["database"]["available"] and result["ready"]
+    assert not result["semantic"]["ready"]
+    row = snapshot["records"][0]
+    database.save_vectors([{**row, "vector": [1.0]+[0.0]*383, "content_hash": content_hash(row)}], MODEL, db)
+    result = readiness.readiness(required="semantic", now=now)
+    assert result["ready"] and result["currently_serveable_jobs"] == 1
+    assert result["semantic"]["checked_jobs"] == 1

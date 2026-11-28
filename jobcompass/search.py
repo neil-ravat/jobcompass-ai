@@ -2,12 +2,13 @@
 
 import html
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
 import pycountry
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from .freshness import classify_job_freshness
 
 
 class SearchParams(BaseModel):
@@ -93,17 +94,7 @@ def country_eligibility(row, country):
 
 
 def current_job(row, now):
-    try:
-        checked = datetime.fromisoformat(row["status_checked_at"])
-        expires = datetime.fromisoformat(row["expires_at"]) if row.get("expires_at") else None
-        return (
-            row.get("is_active") is True and row.get("status") == "open"
-            and checked.tzinfo is not None
-            and timedelta(0) <= now - checked < timedelta(minutes=10)
-            and (expires is None or (expires.tzinfo is not None and expires > now))
-        )
-    except (KeyError, ValueError, TypeError):
-        return False
+    return classify_job_freshness(row, now) == "current"
 
 
 def filter_jobs(records, params, now=None, keyword_mode="all"):

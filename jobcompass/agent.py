@@ -8,6 +8,7 @@ import requests
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .search import SearchParams
+from .environment import secret_value
 
 
 class AgentUnavailable(RuntimeError):
@@ -43,7 +44,7 @@ def tool_definition():
 
 
 def interpret_query(request: AgentRequest) -> SearchParams:
-    key = os.environ.get("OPENAI_API_KEY")
+    key = secret_value("OPENAI_API_KEY")
     if not key:
         raise AgentUnavailable("OPENAI_API_KEY is not configured. /recommendations and /search work without an LLM.")
     locked = request.constraints.model_dump(mode="json", exclude_unset=True, exclude_none=True) if request.constraints else {}

@@ -29,12 +29,13 @@ def content_hash(row):
     return hashlib.sha256(document(row).encode()).hexdigest()
 
 
-@lru_cache(maxsize=1)
-def embedding_model():
+@lru_cache(maxsize=2)
+def embedding_model(local_only=False):
     try:
         from fastembed import TextEmbedding
         cache = Path(os.environ.get("JOBCOMPASS_MODEL_CACHE", "data/models"))
-        return TextEmbedding(model_name=MODEL, cache_dir=str(cache), threads=2)
+        return TextEmbedding(model_name=MODEL, cache_dir=str(cache), threads=2,
+                             local_files_only=local_only)
     except Exception as error:
         raise SemanticUnavailable("Embedding model unavailable; install the semantic extra and run the embed command.") from error
 
@@ -104,6 +105,38 @@ def semantic_scores(records, query):
     if len(scores) != len(records):
         raise SemanticUnavailable("Semantic index is incomplete or outdated; run python -m jobcompass.manage embed.")
     return scores
+
+
+def check_index(records):
+    """Check local model and matching vectors without contacting any provider.
+
+    The local-only model is cached in this process. No query embedding or source
+    refresh is performed by a readiness request.
+    """
+    embedding_model(local_only=True)
+    try:
+        if os.environ.get("DATABASE_URL"):
+            from .database import vector_scores
+            # A fixed diagnostic vector checks pgvector and matching content hashes.
+            scores = vector_scores(records, [1.0] + [0.0] * (DIMENSIONS - 1), MODEL)
+            matched = len(scores)
+        else:
+            path = Path(os.environ.get("JOBCOMPASS_DATA_DIR", "data")) / "embeddings.json"
+            index = json.loads(path.read_text())
+            if index["model"] != MODEL or index["dimensions"] != DIMENSIONS:
+                raise ValueError("Wrong model")
+            entries = {(entry["source"], entry["source_id"]): entry for entry in index["rows"]}
+            matched = 0
+            for row in records:
+                entry = entries.get((row["source"], row["source_id"]))
+                if entry and entry["content_hash"] == content_hash(row):
+                    validate_vector(entry["vector"])
+                    matched += 1
+        if matched != len(records):
+            raise ValueError("Incomplete index")
+    except Exception as error:
+        raise SemanticUnavailable("Semantic index unavailable or outdated; run the semantic refresh worker.") from error
+    return {"available": True, "checked_jobs": matched, "model": MODEL}
 
 
 def hybrid_rank(records, query, similarities):

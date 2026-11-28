@@ -1,0 +1,51 @@
+# Disposable CI overrides. Never start the production API/frontend/refresh here.
+services:
+  db:
+    platform: ${CI_PLATFORM:-linux/amd64}
+    environment:
+      POSTGRES_DB: jobcompass_test
+    volumes: !override []
+    tmpfs: !override
+      - /tmp
+      - /var/run/postgresql:uid=999,gid=999,mode=3775
+      - /var/lib/postgresql/data:uid=999,gid=999,mode=0700
+    healthcheck:
+      test: [CMD, pg_isready, -U, jobcompass, -d, jobcompass_test]
+
+  bootstrap:
+    image: ${CI_APP_IMAGE:?CI_APP_IMAGE required}
+    platform: ${CI_PLATFORM:-linux/amd64}
+    environment:
+      DATABASE_URL: postgresql://jobcompass@db:5432/jobcompass_test
+      JOBCOMPASS_DATA_DIR: /tmp/jobs
+      JOBCOMPASS_MODEL_CACHE: /tmp/models
+      JOBCOMPASS_SEED_DIR: /empty
+    volumes: !override []
+
+  tests:
+    image: ${CI_TEST_IMAGE:?CI_TEST_IMAGE required}
+    platform: ${CI_PLATFORM:-linux/amd64}
+    pull_policy: never
+    user: "10001:10001"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [database]
+    secrets: [db_migrate, db_writer, db_reader]
+    volumes:
+      - ${CI_RESULTS_DIR:?CI_RESULTS_DIR required}:/reports
+    environment:
+      JOBCOMPASS_CI: "1"
+      PYTHON_DOTENV_DISABLED: "1"
+      HF_HUB_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TEST_DATABASE_URL: postgresql://jobcompass_test_migrate@db:5432/jobcompass_test
+      TEST_MIGRATE_URL: postgresql://jobcompass_test_migrate@db:5432/jobcompass_test
+      TEST_WRITER_URL: postgresql://jobcompass_test_writer@db:5432/jobcompass_test
+      TEST_READER_URL: postgresql://jobcompass_test_reader@db:5432/jobcompass_test
+      PGPASSWORD_FILE: /run/secrets/db_migrate
+      TEST_MIGRATE_PASSWORD_FILE: /run/secrets/db_migrate
+      TEST_WRITER_PASSWORD_FILE: /run/secrets/db_writer
+      TEST_READER_PASSWORD_FILE: /run/secrets/db_reader
+    command: [python, -m, pytest, -q, -ra, -p, "no:cacheprovider", "--junitxml=/reports/results.xml"]

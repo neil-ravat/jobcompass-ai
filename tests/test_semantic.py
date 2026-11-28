@@ -52,3 +52,21 @@ def test_hybrid_tie_break_is_stable(row):
 def test_empty_eligible_pool_needs_no_model(monkeypatch, row, now):
     monkeypatch.setattr(semantic, "embed_texts", lambda texts: pytest.fail("Model must not run"))
     assert semantic.recommend_semantic([row], SearchParams(q="software", country="US"), now) == []
+
+
+def test_readiness_checks_index_without_query_embedding(monkeypatch, tmp_path, row):
+    from unittest.mock import Mock
+    monkeypatch.setenv("JOBCOMPASS_DATA_DIR", str(tmp_path))
+    model = Mock()
+    monkeypatch.setattr(semantic, "embedding_model", model)
+    monkeypatch.setattr(semantic, "embed_texts", lambda *a: pytest.fail("No query embedding on readiness"))
+    index = {"model": semantic.MODEL, "dimensions": 384, "rows": [{**row,
+             "content_hash": semantic.content_hash(row), "vector": [1.0]+[0.0]*383}]}
+    (tmp_path / "embeddings.json").write_text(json.dumps(index))
+    assert semantic.check_index([row])["checked_jobs"] == 1
+    model.assert_called_once_with(local_only=True)
+    with pytest.raises(semantic.SemanticUnavailable):
+        semantic.check_index([{**row, "title": "changed"}])
+    (tmp_path / "embeddings.json").unlink()
+    with pytest.raises(semantic.SemanticUnavailable):
+        semantic.check_index([row])

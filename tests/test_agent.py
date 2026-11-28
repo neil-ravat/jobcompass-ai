@@ -110,3 +110,28 @@ def test_agent_returns_retrieved_job_with_locked_country(provider, monkeypatch, 
     assert body["results"]["items"][0]["application_url"] == raw_job["applicationLink"]
     assert body["results"]["items"][0]["title"] == raw_job["title"]
     assert raw_job["title"] not in json.dumps(provider[0].call_args.kwargs["json"])
+
+
+def test_unavailable_data_does_not_call_provider(provider, monkeypatch):
+    from jobcompass.store import StoreUnavailable
+    def unavailable():
+        raise StoreUnavailable("Status verification is stale")
+    monkeypatch.setattr(api, "load_snapshot", unavailable)
+    with TestClient(api.app) as client:
+        for mode in ("deterministic", "hybrid"):
+            response = client.post("/agent/query", json={"message": "python roles", "mode": mode})
+            assert response.status_code == 503
+            assert response.json()["code"] == "data_unavailable"
+    provider[0].assert_not_called()
+
+
+def test_unavailable_hybrid_index_does_not_call_provider(provider, monkeypatch):
+    from jobcompass import semantic
+    monkeypatch.setattr(api, "load_snapshot", lambda: {"records": []})
+    def unavailable(rows):
+        raise semantic.SemanticUnavailable("Missing index")
+    monkeypatch.setattr(semantic, "check_index", unavailable)
+    with TestClient(api.app) as client:
+        response = client.post("/agent/query", json={"message": "python roles", "mode": "hybrid"})
+    assert response.status_code == 503
+    provider[0].assert_not_called()
