@@ -12,7 +12,7 @@ From the repository root:
 
 ```bash
 python3 scripts/container_setup.py
-docker compose --env-file /dev/null build bootstrap
+docker compose --env-file /dev/null build db bootstrap
 docker compose --env-file /dev/null up -d
 ```
 
@@ -55,7 +55,8 @@ refresh worker, load local database credentials, download a model or call provid
 
 GitHub Actions configuration adds secret scanning, dependency audits and container
 advisory checks. **Hosted execution is not yet verified. The image advisory gate currently fails;
-see [remaining security findings](docs/CI_SECURITY_FINDINGS.md).** Local validation is not
+see [remaining security findings](docs/CI_SECURITY_FINDINGS.md) and the
+[JTP-JC-6A assessment](reports/JTP_JC_6A_HANDOFF.md).** Local validation is not
 a GitHub Actions run. See [CI and security gates](docs/CI.md) and the
 [JTP-JC-6 handoff](reports/JTP_JC_6_HANDOFF.md) for exact results and limitations.
 

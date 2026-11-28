@@ -1,6 +1,7 @@
 # Disposable CI overrides. Never start the production API/frontend/refresh here.
 services:
   db:
+    image: ${CI_DB_IMAGE:?CI_DB_IMAGE required}
     platform: ${CI_PLATFORM:-linux/amd64}
     environment:
       POSTGRES_DB: jobcompass_test

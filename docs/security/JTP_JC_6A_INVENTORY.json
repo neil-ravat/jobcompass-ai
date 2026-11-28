@@ -1,0 +1,2627 @@
+{
+  "milestone": "JTP-JC-6A",
+  "review_date": "2026-11-28",
+  "scanner": "Trivy 0.76.2",
+  "vendor_inventory": "https://security-tracker.debian.org/tracker/data/json",
+  "counts": {
+    "amd64": {
+      "before": {
+        "application": {
+          "occurrences": {
+            "CRITICAL": 0,
+            "HIGH": 54,
+            "MEDIUM": 79,
+            "LOW": 81,
+            "UNKNOWN": 15
+          },
+          "distinct_all": 102,
+          "distinct_high_critical": 14,
+          "fixable_high_critical_occurrences": 1
+        },
+        "postgresql": {
+          "occurrences": {
+            "CRITICAL": 4,
+            "HIGH": 141,
+            "MEDIUM": 243,
+            "LOW": 204,
+            "UNKNOWN": 34
+          },
+          "distinct_all": 265,
+          "distinct_high_critical": 66,
+          "fixable_high_critical_occurrences": 32
+        }
+      },
+      "after": {
+        "application": {
+          "occurrences": {
+            "CRITICAL": 0,
+            "HIGH": 53,
+            "MEDIUM": 79,
+            "LOW": 81,
+            "UNKNOWN": 15
+          },
+          "distinct_all": 101,
+          "distinct_high_critical": 13,
+          "fixable_high_critical_occurrences": 0
+        },
+        "postgresql": {
+          "occurrences": {
+            "CRITICAL": 2,
+            "HIGH": 104,
+            "MEDIUM": 177,
+            "LOW": 166,
+            "UNKNOWN": 33
+          },
+          "distinct_all": 181,
+          "distinct_high_critical": 32,
+          "fixable_high_critical_occurrences": 0
+        }
+      }
+    },
+    "arm64": {
+      "before": {
+        "application": {
+          "occurrences": {
+            "CRITICAL": 0,
+            "HIGH": 54,
+            "MEDIUM": 79,
+            "LOW": 81,
+            "UNKNOWN": 15
+          },
+          "distinct_all": 102,
+          "distinct_high_critical": 14,
+          "fixable_high_critical_occurrences": 1
+        },
+        "postgresql": {
+          "occurrences": {
+            "CRITICAL": 4,
+            "HIGH": 141,
+            "MEDIUM": 243,
+            "LOW": 204,
+            "UNKNOWN": 34
+          },
+          "distinct_all": 265,
+          "distinct_high_critical": 66,
+          "fixable_high_critical_occurrences": 32
+        }
+      },
+      "after": {
+        "application": {
+          "occurrences": {
+            "CRITICAL": 0,
+            "HIGH": 53,
+            "MEDIUM": 79,
+            "LOW": 81,
+            "UNKNOWN": 15
+          },
+          "distinct_all": 101,
+          "distinct_high_critical": 13,
+          "fixable_high_critical_occurrences": 0
+        },
+        "postgresql": {
+          "occurrences": {
+            "CRITICAL": 2,
+            "HIGH": 104,
+            "MEDIUM": 177,
+            "LOW": 166,
+            "UNKNOWN": 33
+          },
+          "distinct_all": 181,
+          "distinct_high_critical": 32,
+          "fixable_high_critical_occurrences": 0
+        }
+      }
+    }
+  },
+  "image_ids": {
+    "amd64": {
+      "application": "sha256:67034414b0b0eb11a9f8989b6c5df8ba2e45b96c427c8568dec98e03ae758d14",
+      "test": "sha256:8dd1ec91d02fc2f32ede907ec3dbad65959293aed7f196229e7579c998895a97",
+      "database": "sha256:4a335de7b5962e8790c59b22fc0f355d0219d326d6a28cac2ed89a2de8ba5b33"
+    },
+    "arm64": {
+      "application": "sha256:1fa7fd7edd2296ef17c4b8ce0c27e85299c4b5695b855ffa93100c884281cd1f",
+      "test": "sha256:c31d70ff13da046f0af32adf01550cb7b1a61496a2b55157147e42bcbc7a7e39",
+      "database": "sha256:3e7f3971d3292e2f47ed7c93f419bda2e5818f331d7d9a1d33a690a97cddd50c"
+    }
+  },
+  "distinct_remaining_high_critical_ids": 40,
+  "gate": "FAIL",
+  "approved_exceptions": [],
+  "remaining_advisories": [
+    {
+      "id": "CVE-2023-2953",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2023-2953",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libldap-2.5-0",
+          "installed": "2.5.13+dfsg-5",
+          "source_package": "openldap",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "openldap:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        }
+      },
+      "applicability": {
+        "openldap": "LDAP parsing can fail on malformed input. No LDAP authentication or directory integration is configured; PostgreSQL retains its linked LDAP library. Private networking and SCRAM constrain access; arbitrary administrator SQL/extensions are outside this review."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2023-45853",
+      "severity": "CRITICAL",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2023-45853",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "zlib1g",
+          "installed": "1:1.2.13.dfsg-1",
+          "source_package": "zlib",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "zlib:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "ignored"
+        }
+      },
+      "applicability": {
+        "zlib": "Debian states the affected contrib/minizip code is not built into Bookworm zlib binaries. The installed image has no libminizip package. This is a proposed non-applicability review, not an approved exception; Trivy still reports the source-package advisory."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2025-69720",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2025-69720",
+      "packages": [
+        {
+          "image": "application",
+          "package": "libncursesw6",
+          "installed": "6.5+20250216-2",
+          "source_package": "ncurses",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libtinfo6",
+          "installed": "6.5+20250216-2",
+          "source_package": "ncurses",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "ncurses-base",
+          "installed": "6.5+20250216-2",
+          "source_package": "ncurses",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "ncurses-bin",
+          "installed": "6.5+20250216-2",
+          "source_package": "ncurses",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libtinfo6",
+          "installed": "6.4-4",
+          "source_package": "ncurses",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "ncurses-base",
+          "installed": "6.4-4",
+          "source_package": "ncurses",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "ncurses-bin",
+          "installed": "6.4-4",
+          "source_package": "ncurses",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "ncurses:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        },
+        "ncurses:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        }
+      },
+      "applicability": {
+        "ncurses": "Terminal/terminfo parsing is retained for command-line dependencies. HTTP traffic does not become terminal capability data; no interactive shell is exposed. Malicious administrator-provided terminal data remains outside this assurance."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-107364",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-107364",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-107494",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-107494",
+      "packages": [
+        {
+          "image": "application",
+          "package": "libssl3t64",
+          "installed": "3.5.9-1~deb13u1",
+          "source_package": "openssl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "openssl",
+          "installed": "3.5.9-1~deb13u1",
+          "source_package": "openssl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "openssl-provider-legacy",
+          "installed": "3.5.9-1~deb13u1",
+          "source_package": "openssl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "openssl:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "openssl": "These findings concern QUIC. JobCompass uses requests/HTTP and PostgreSQL SCRAM, and configures no QUIC listener. OpenSSL remains required for TLS; the assessment does not imply that all OpenSSL advisories are inapplicable."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-112315",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-112315",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-112316",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-112316",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-112317",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-112317",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-112318",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-112318",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-112319",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-112319",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-112320",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-112320",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-112321",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-112321",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-112322",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-112322",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-112323",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-112323",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-118380",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-118380",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-119079",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-119079",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-119373",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-119373",
+      "packages": [
+        {
+          "image": "application",
+          "package": "libsqlite3-0",
+          "installed": "3.46.1-7+deb13u2",
+          "source_package": "sqlite3",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "sqlite3:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        }
+      },
+      "applicability": {
+        "sqlite3": "The remaining SQLite findings affect Python-image FTS5/session functionality. JobCompass persists to PostgreSQL and exposes no SQLite SQL/changeset endpoint. The standard Python SQLite library is retained to avoid breaking framework/transitive imports; future SQLite use requires reassessment."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-119374",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-119374",
+      "packages": [
+        {
+          "image": "application",
+          "package": "libsqlite3-0",
+          "installed": "3.46.1-7+deb13u2",
+          "source_package": "sqlite3",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "sqlite3:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        }
+      },
+      "applicability": {
+        "sqlite3": "The remaining SQLite findings affect Python-image FTS5/session functionality. JobCompass persists to PostgreSQL and exposes no SQLite SQL/changeset endpoint. The standard Python SQLite library is retained to avoid breaking framework/transitive imports; future SQLite use requires reassessment."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-119379",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-119379",
+      "packages": [
+        {
+          "image": "application",
+          "package": "libsqlite3-0",
+          "installed": "3.46.1-7+deb13u2",
+          "source_package": "sqlite3",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "sqlite3:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        }
+      },
+      "applicability": {
+        "sqlite3": "The remaining SQLite findings affect Python-image FTS5/session functionality. JobCompass persists to PostgreSQL and exposes no SQLite SQL/changeset endpoint. The standard Python SQLite library is retained to avoid breaking framework/transitive imports; future SQLite use requires reassessment."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-124709",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-124709",
+      "packages": [
+        {
+          "image": "application",
+          "package": "libssl3t64",
+          "installed": "3.5.9-1~deb13u1",
+          "source_package": "openssl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "openssl",
+          "installed": "3.5.9-1~deb13u1",
+          "source_package": "openssl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "openssl-provider-legacy",
+          "installed": "3.5.9-1~deb13u1",
+          "source_package": "openssl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "openssl:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "openssl": "These findings concern QUIC. JobCompass uses requests/HTTP and PostgreSQL SCRAM, and configures no QUIC listener. OpenSSL remains required for TLS; the assessment does not imply that all OpenSSL advisories are inapplicable."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-16742",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-16742",
+      "packages": [
+        {
+          "image": "application",
+          "package": "libsystemd0",
+          "installed": "257.13-1~deb13u1",
+          "source_package": "systemd",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libudev1",
+          "installed": "257.13-1~deb13u1",
+          "source_package": "systemd",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libsystemd-shared",
+          "installed": "252.39-1~deb12u2",
+          "source_package": "systemd",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libsystemd0",
+          "installed": "252.39-1~deb12u2",
+          "source_package": "systemd",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libudev1",
+          "installed": "252.39-1~deb12u2",
+          "source_package": "systemd",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "systemd",
+          "installed": "252.39-1~deb12u2",
+          "source_package": "systemd",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "systemd:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        },
+        "systemd:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "systemd": "The reported path concerns systemd-homed. Containers use the PostgreSQL process or a minimal init, not a systemd service manager. Required PostgreSQL package dependencies prevent safely purging systemd wholesale; its presence stays in the gate."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-41992",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-41992",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "gzip",
+          "installed": "1.12-1",
+          "source_package": "gzip",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "gzip:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "gzip": "The advisory concerns LZH decoding. No uploaded archive decoding endpoint is provided; backups are generated locally. Retain gzip for image tooling; do not process untrusted compressed files in administration."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-53613",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-53613",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "bsdutils",
+          "installed": "1:2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libblkid1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libfdisk1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libmount1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libsmartcols1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libuuid1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "mount",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "util-linux",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "util-linux-extra",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "util-linux:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "util-linux": "Findings involve mount hooks, namespaces or disk/partition operations. Application services do not perform these operations; containers drop all capabilities and cannot access host devices. Package-level findings are retained; absence of a reachable attack path is not proven for every utility."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-53615",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-53615",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "bsdutils",
+          "installed": "1:2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libblkid1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libfdisk1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libmount1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libsmartcols1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libuuid1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "mount",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "util-linux",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "util-linux-extra",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "util-linux:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "util-linux": "Findings involve mount hooks, namespaces or disk/partition operations. Application services do not perform these operations; containers drop all capabilities and cannot access host devices. Package-level findings are retained; absence of a reachable attack path is not proven for every utility."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-54369",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-54369",
+      "packages": [
+        {
+          "image": "application",
+          "package": "libacl1",
+          "installed": "2.3.2-2+b1",
+          "source_package": "acl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libacl1",
+          "installed": "2.3.1-3",
+          "source_package": "acl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "acl:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        },
+        "acl:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "acl": "Privileged ACL file operations can follow attacker-controlled links. Services run as fixed non-root users with read-only roots and scoped writable volumes. libacl is retained for OS dependencies; no privileged ACL API is exposed."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-6653",
+      "severity": "CRITICAL",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-6653",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libxml2",
+          "installed": "2.9.14+dfsg-1.3~deb12u6",
+          "source_package": "libxml2",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "libxml2:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "libxml2": "PostgreSQL links libxml2 and can evaluate XML in SQL. API SQL is parameterized and exposes no arbitrary SQL/XML evaluation. This is reduced exposure, not proof of non-reachability: the library remains vulnerable and required. Do not substitute unstable-distribution libraries or suppress the findings."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-71199",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-71199",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-71200",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-71200",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libgssapi-krb5-2",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libk5crypto3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5-3",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libkrb5support0",
+          "installed": "1.20.1-2+deb12u5",
+          "source_package": "krb5",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "krb5:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "krb5": "Findings concern KDC/kadmind, Kerberos preauthentication or related protocol parsing. No KDC/kadmind is operated; database authentication is SCRAM with no configured keytab. PostgreSQL-linked GSS libraries remain. Lack of a configured Kerberos service reduces exposure but is not a blanket exception."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-74860",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-74860",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libxml2",
+          "installed": "2.9.14+dfsg-1.3~deb12u6",
+          "source_package": "libxml2",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "libxml2:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "libxml2": "PostgreSQL links libxml2 and can evaluate XML in SQL. API SQL is parameterized and exposes no arbitrary SQL/XML evaluation. This is reduced exposure, not proof of non-reachability: the library remains vulnerable and required. Do not substitute unstable-distribution libraries or suppress the findings."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-76642",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-76642",
+      "packages": [
+        {
+          "image": "application",
+          "package": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "util-linux:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        }
+      },
+      "applicability": {
+        "util-linux": "Findings involve mount hooks, namespaces or disk/partition operations. Application services do not perform these operations; containers drop all capabilities and cannot access host devices. Package-level findings are retained; absence of a reachable attack path is not proven for every utility."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-78408",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-78408",
+      "packages": [
+        {
+          "image": "application",
+          "package": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "util-linux:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        }
+      },
+      "applicability": {
+        "util-linux": "Findings involve mount hooks, namespaces or disk/partition operations. Application services do not perform these operations; containers drop all capabilities and cannot access host devices. Package-level findings are retained; absence of a reachable attack path is not proven for every utility."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-78409",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-78409",
+      "packages": [
+        {
+          "image": "application",
+          "package": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "util-linux:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        }
+      },
+      "applicability": {
+        "util-linux": "Findings involve mount hooks, namespaces or disk/partition operations. Application services do not perform these operations; containers drop all capabilities and cannot access host devices. Package-level findings are retained; absence of a reachable attack path is not proven for every utility."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-78410",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-78410",
+      "packages": [
+        {
+          "image": "application",
+          "package": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "application",
+          "package": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "bsdutils",
+          "installed": "1:2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libblkid1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libfdisk1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libmount1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libsmartcols1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libuuid1",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "mount",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "util-linux",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "util-linux-extra",
+          "installed": "2.38.1-5+deb12u3",
+          "source_package": "util-linux",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "util-linux:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": ""
+        },
+        "util-linux:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "util-linux": "Findings involve mount hooks, namespaces or disk/partition operations. Application services do not perform these operations; containers drop all capabilities and cannot access host devices. Package-level findings are retained; absence of a reachable attack path is not proven for every utility."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-85091",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-85091",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "zlib1g",
+          "installed": "1:1.2.13.dfsg-1",
+          "source_package": "zlib",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "zlib:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": null
+        }
+      },
+      "applicability": {
+        "zlib": "zlib is linked by PostgreSQL and supports compression/backup paths. Backups are locally generated, no arbitrary archive upload endpoint exists, and DB access is private. Required library remains; vendor-supported package updates must be monitored."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-86138",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-86138",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libxml2",
+          "installed": "2.9.14+dfsg-1.3~deb12u6",
+          "source_package": "libxml2",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "libxml2:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "libxml2": "PostgreSQL links libxml2 and can evaluate XML in SQL. API SQL is parameterized and exposes no arbitrary SQL/XML evaluation. This is reduced exposure, not proof of non-reachability: the library remains vulnerable and required. Do not substitute unstable-distribution libraries or suppress the findings."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-86140",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-86140",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libxml2",
+          "installed": "2.9.14+dfsg-1.3~deb12u6",
+          "source_package": "libxml2",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "libxml2:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "libxml2": "PostgreSQL links libxml2 and can evaluate XML in SQL. API SQL is parameterized and exposes no arbitrary SQL/XML evaluation. This is reduced exposure, not proof of non-reachability: the library remains vulnerable and required. Do not substitute unstable-distribution libraries or suppress the findings."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-86142",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-86142",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libxml2",
+          "installed": "2.9.14+dfsg-1.3~deb12u6",
+          "source_package": "libxml2",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "libxml2:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "libxml2": "PostgreSQL links libxml2 and can evaluate XML in SQL. API SQL is parameterized and exposes no arbitrary SQL/XML evaluation. This is reduced exposure, not proof of non-reachability: the library remains vulnerable and required. Do not substitute unstable-distribution libraries or suppress the findings."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-86143",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-86143",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libxml2",
+          "installed": "2.9.14+dfsg-1.3~deb12u6",
+          "source_package": "libxml2",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "libxml2:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "libxml2": "PostgreSQL links libxml2 and can evaluate XML in SQL. API SQL is parameterized and exposes no arbitrary SQL/XML evaluation. This is reduced exposure, not proof of non-reachability: the library remains vulnerable and required. Do not substitute unstable-distribution libraries or suppress the findings."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-86144",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-86144",
+      "packages": [
+        {
+          "image": "postgresql",
+          "package": "libxml2",
+          "installed": "2.9.14+dfsg-1.3~deb12u6",
+          "source_package": "libxml2",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "libxml2:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "libxml2": "PostgreSQL links libxml2 and can evaluate XML in SQL. API SQL is parameterized and exposes no arbitrary SQL/XML evaluation. This is reduced exposure, not proof of non-reachability: the library remains vulnerable and required. Do not substitute unstable-distribution libraries or suppress the findings."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    },
+    {
+      "id": "CVE-2026-9538",
+      "severity": "HIGH",
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-9538",
+      "packages": [
+        {
+          "image": "application",
+          "package": "perl-base",
+          "installed": "5.40.1-6+deb13u1",
+          "source_package": "perl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "libperl5.36",
+          "installed": "5.36.0-7+deb12u4",
+          "source_package": "perl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "perl",
+          "installed": "5.36.0-7+deb12u4",
+          "source_package": "perl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "perl-base",
+          "installed": "5.36.0-7+deb12u4",
+          "source_package": "perl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        },
+        {
+          "image": "postgresql",
+          "package": "perl-modules-5.36",
+          "installed": "5.36.0-7+deb12u4",
+          "source_package": "perl",
+          "architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "scanner_fixed_version": null
+        }
+      ],
+      "vendor_status": {
+        "perl:trixie": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        },
+        "perl:bookworm": {
+          "status": "open",
+          "fixed_version": null,
+          "nodsa_reason": "postponed"
+        }
+      },
+      "applicability": {
+        "perl": "The advisory concerns Archive::Tar processing. Application and PostgreSQL operations do not accept tar archives from users. Perl remains a PostgreSQL-common/OS dependency; arbitrary administrator scripts are outside the assessed path."
+      },
+      "decision": "Unaccepted; gate remains failing. No exception installed."
+    }
+  ]
+}

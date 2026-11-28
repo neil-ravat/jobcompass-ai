@@ -1,5 +1,5 @@
 x-app: &app
-  image: jobcompass-app:jc4b
+  image: jobcompass-app:jc6a
   pull_policy: never
   user: "10001:10001"
   init: true
@@ -11,7 +11,11 @@ x-app: &app
 
 services:
   db:
-    image: pgvector/pgvector@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    image: jobcompass-db:jc6a
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
     user: "999:999"
     restart: unless-stopped
     read_only: true

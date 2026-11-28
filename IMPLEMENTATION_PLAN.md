@@ -1,21 +1,17 @@
 # JobCompass implementation status
 
-Current scope: JTP-JC-6, automated quality assurance and a sanitized publication
-candidate based on existing public main. Preserve real-source ingestion,
-least-privilege database roles, five-service Compose integration, freshness,
-recommendation behavior and supervised recovery.
+Current authorized milestone: JTP-JC-6A, bounded container security remediation.
+Preserve the 310-test baseline, PostgreSQL 16 and pgvector, five services, existing
+roles, source cache policies, retrieval and frontend. Keep real application data
+and original private Git checkpoints untouched.
 
-CI prepares locked installs, correctness lint, regression/permission tests,
-Compose safety validation, secret scanning and dependency/image advisory gates.
-Provider calls and model downloads are excluded from CI. Hosted execution remains
-unverified until an authorized publication produces a real Actions run.
+Review supported fixes; patch/remove only justified packages. Test and scan AMD64
+and ARM64 independently. Rehearse startup, isolation, readiness, persistence and
+restore using disposable resources. Keep the HIGH/CRITICAL gate unchanged and
+document residual findings without accepting risks on the owner's behalf.
 
-The original development checkpoints remain on separate local branches. Only
-reviewed source changes enter this integration branch; no private historical
-commits are merged. The public README and documentation are sanitized at the tip.
-Existing public history is retained. No force-push or external publication is
-part of this milestone.
-
-Stop after local verification and the JTP-JC-6 handoff. The recommended next step
-is an explicitly authorized publication followed by hosted-CI verification.
-Do not start new features or a cloud deployment.
+The candidate retains existing public-main ancestry without private JTP commits.
+Audit the current tree and intended history, document already-public historical
+paths separately, and create local checkpoints and a handoff. Stop after the
+release-security assessment. No push, history rewrite, hosted CI dispatch,
+deployment, paid provider calls or feature development is authorized.

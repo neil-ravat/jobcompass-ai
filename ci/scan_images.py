@@ -11,14 +11,13 @@ def main():
     parser.add_argument('--platform', choices=['linux/amd64', 'linux/arm64'], default='linux/amd64')
     args = parser.parse_args()
     arch = args.platform.split('/')[1]
-    config = json.loads(subprocess.check_output(['docker', 'compose', '--env-file', '/dev/null', 'config', '--format', 'json']))
     reports = Path('data/ci/reports')
     reports.mkdir(parents=True, exist_ok=True)
     summary = {}
     blocked = False
-    for name, image in [('application', f'jobcompass-ci-app:{arch}'), ('postgresql', config['services']['db']['image'])]:
+    for name, image in [('application', f'jobcompass-ci-app:{arch}'), ('postgresql', f'jobcompass-ci-db:{arch}')]:
         output = reports / f'trivy-{name}-{arch}.json'
-        subprocess.run(['data/ci/tools/trivy', 'image', '--platform', args.platform, '--image-src', 'docker' if name == 'application' else 'remote', '--scanners', 'vuln', '--no-progress',
+        subprocess.run(['data/ci/tools/trivy', 'image', '--platform', args.platform, '--image-src', 'docker', '--scanners', 'vuln', '--no-progress',
                         '--cache-dir', 'data/ci/trivy-cache', '--timeout', '10m', '--format', 'json',
                         '--output', str(output), image], check=True)
         data = json.loads(output.read_text())
@@ -27,7 +26,9 @@ def main():
             raise RuntimeError(f'{name}: scanner did not confirm the requested image/platform')
         findings = [v for result in data['Results'] for v in result.get('Vulnerabilities', [])]
         severities = dict(Counter(v['Severity'] for v in findings))
-        summary[name] = {'image': image, 'platform': args.platform, 'severities': severities,
+        summary[name] = {'image': image, 'image_id': data['Metadata'].get('ImageID'), 'platform': args.platform, 'severities': severities,
+                         'distinct_advisories': len({v['VulnerabilityID'] for v in findings}),
+                         'distinct_high_critical': len({v['VulnerabilityID'] for v in findings if v['Severity'] in ('HIGH', 'CRITICAL')}),
                          'findings': [{'id': v['VulnerabilityID'], 'package': v['PkgName'],
                                        'installed': v['InstalledVersion'], 'fixed': v.get('FixedVersion', ''),
                                        'severity': v['Severity']} for v in findings]}

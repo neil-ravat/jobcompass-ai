@@ -1,6 +1,6 @@
 """Run the real SQL suite in an isolated Compose cluster's dedicated _test DB.
 
-Build the Dockerfile test target as jobcompass-test:jc4b first.
+Build the Dockerfile test target as jobcompass-test:jc6a first.
 Never puts passwords in CLI arguments or container environment values.
 """
 import argparse
@@ -35,7 +35,7 @@ print('Dedicated jobcompass_test database available')
                     '-e', f'TEST_{role.upper()}_URL=postgresql://jobcompass_test_{role}@db:5432/jobcompass_test',
                     '-e', f'TEST_{role.upper()}_PASSWORD_FILE=/run/secrets/db_{role}']
     command += ['-e', 'TEST_DATABASE_URL=postgresql://jobcompass_test_migrate@db:5432/jobcompass_test',
-                '-e', 'PGPASSWORD_FILE=/run/secrets/db_migrate', 'jobcompass-test:jc4b']
+                '-e', 'PGPASSWORD_FILE=/run/secrets/db_migrate', 'jobcompass-test:jc6a']
     if args.full:
         command += ['python', '-m', 'pytest', '-q', '-ra', '-p', 'no:cacheprovider']
     subprocess.run(command, check=True)

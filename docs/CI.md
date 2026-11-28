@@ -44,7 +44,7 @@ claimed. Existing recommendation code is preserved apart from unused imports.
 
 ## Isolation and database verification
 
-`ci/run_integration.py` builds the application and test targets for the requested
+`ci/run_integration.py` builds the application, test and derived PostgreSQL images for the requested
 architecture. It generates a random project name and rejects an existing project
 before creating any resources. Credentials are generated inside a private
 temporary directory and supplied only as file mounts.
@@ -52,8 +52,8 @@ temporary directory and supplied only as file mounts.
 The CI overlay starts only the DB and one-off bootstrap, then the test runner.
 The database is `jobcompass_test` on tmpfs, with separate test reader/writer/migrate
 roles using the existing provisioning module. Bootstrap has admin credentials;
-the test process does not. The harness rejects fewer than 293 executed tests,
-fewer than 38 permission tests, any skipped test, failure or error, or a non-internal
+the test process does not. The harness rejects fewer than 310 executed tests,
+fewer than 38 permission tests or 43 database tests, any skipped test, failure or error, or a non-internal
 network. No application database URL or local `.env.test` is loaded in CI mode.
 
 The test container has no external route, no published port, no real seed/model
@@ -65,7 +65,8 @@ randomly named CI project, not a development or unrelated Compose project.
 JUnit XML uses a temporary bind-mounted results directory because tmpfs disappears
 when its container stops. The private parent is 0700; the results child permits the
 non-root container UID to write. Only XML is copied out before temporary cleanup.
-The Dockerfile test target includes test/CI helpers, while the application target
+One-off test containers are removed after writing the bind-mounted XML, avoiding
+redundant Compose cleanup diagnostics. The Dockerfile test target includes test/CI helpers, while the application target
 excludes tests and removes unused uv, its cache and global pip tooling.
 
 Model **dependencies** (FastEmbed/ONNX Runtime and platform-specific wheels) install
@@ -116,9 +117,11 @@ these commands.
   Any HIGH/CRITICAL finding fails the image gate, including unfixed advisories.
   There are no blanket ignore rules or `continue-on-error` bypasses. Scanner errors
   and platform mismatches also fail; execution alone never means an image is safe.
-- PostgreSQL scanning explicitly uses the registry and requested platform. Initial
-  local-daemon selection returned an ARM64 image despite an AMD64 request; the
-  architecture assertion caught that before accepting the scan.
+- JTP-JC-6A scans the exact locally built application and PostgreSQL images under
+  architecture-specific tags, records immutable image IDs, and asserts the platform.
+  The upstream PostgreSQL base remains digest-pinned in `Dockerfile.postgres`.
+  Initial JC6 upstream-image selection caught an ARM64/AMD64 mismatch; no result
+  is accepted merely because the scanner was given a platform flag.
 - Compose policy rejects elevated privileges, host namespaces/socket mounts,
   public database/backend ports, root users, incorrect role/secret scopes and
   external routing for the private networks. Seventeen focused regression tests

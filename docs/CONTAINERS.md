@@ -56,7 +56,7 @@ python3 scripts/container_setup.py
 # python3 scripts/container_setup.py --seed-from data
 
 docker compose --env-file /dev/null config --quiet
-docker compose --env-file /dev/null build bootstrap
+docker compose --env-file /dev/null build db bootstrap
 docker compose --env-file /dev/null up -d
 docker compose --env-file /dev/null ps -a
 ```
@@ -146,7 +146,7 @@ when verification ages; let the worker perform the next permitted refresh.
 ```bash
 uv run --locked --all-extras --offline python -m pytest -q -ra
 # Native SQL tests require the dedicated .env.test from JTP-JC-4A.
-docker build --target test -t jobcompass-test:jc4b .
+docker build --target test -t jobcompass-test:jc6a .
 python3 scripts/container_database_tests.py --project jobcompass-jc4b --env-file /dev/null
 # Complete Linux suite, using the same isolated jobcompass_test database:
 python3 scripts/container_database_tests.py --project jobcompass-jc4b --env-file /dev/null --full
@@ -208,6 +208,31 @@ by the heartbeat **inside that worker container**, then verify its restart count
 and lock reacquisition. Never apply these drills to an unrelated project.
 
 ## Tested image pins and publication boundary
+
+JTP-JC-6A derives `jobcompass-db:jc6a` from the pinned PostgreSQL image below.
+Build **both** `db` and `bootstrap` before starting the candidate. The application
+tag is `jobcompass-app:jc6a`; existing `jc4b` images and running volumes are preserved.
+The database keeps PostgreSQL 16.16, pgvector 0.8.7, Bookworm libc/ICU and all required
+PostgreSQL libraries. It applies exact supported PAM/Zstandard fixes and removes
+unused SQLite/GPG tools and gosu. The derived DB defaults to UID/GID 999; root
+startup through gosu is deliberately unsupported. See [remediation and residual
+findings](CI_SECURITY_FINDINGS.md). No database major-version or collation change
+is intended; the rehearsal compares actual collation metadata and effective ACLs.
+
+A source-free local recovery drill uses a **copy of a genuine, still-current cache**
+including existing model weights. It creates random projects and separate volumes,
+restores a legacy-image dump into the patched image, exercises readiness/worker
+failure and recovery, and removes only its own disposable resources:
+
+```bash
+python3 scripts/rehearse_container_recovery.py --seed data/private-seed --platform linux/arm64
+```
+
+Build the architecture-specific images first with `ci/run_integration.py`. The
+rehearsal never refreshes sources and blocks worker egress; stale seed data can
+correctly prevent positive readiness acceptance. Do not alter timestamps to force
+a pass. Raw evidence and dumps remain private under ignored `data/security-jc6a`.
+
 
 - Python 3.14.10, `python:3.14-slim` pinned to
   `sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604`.

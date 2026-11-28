@@ -1,0 +1,21 @@
+# PostgreSQL 16.16 / pgvector 0.8.7 / Bookworm; preserve major version and libc.
+FROM pgvector/pgvector:0.8.7-pg16-bookworm@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+USER root
+# Supported fixes, not a distribution upgrade. Keep all PostgreSQL runtime libs.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       libpam0g=1.5.2-6+deb12u3 \
+       libpam-modules=1.5.2-6+deb12u3 \
+       libpam-modules-bin=1.5.2-6+deb12u3 \
+       libpam-runtime=1.5.2-6+deb12u3 \
+       libzstd1=1.5.4+dfsg2-5+deb12u1 \
+       zstd=1.5.4+dfsg2-5+deb12u1 \
+    && apt-get purge -y --auto-remove libsqlite3-0 \
+    && rm -f /usr/local/bin/gosu \
+    && rm -rf /var/lib/apt/lists/* \
+    && postgres --version \
+    && pg_dump --version \
+    && pg_restore --version
+# The upstream root-to-postgres gosu path is intentionally unsupported.
+# Compose provisions writable directories for this UID and never uses root.
+USER 999:999

@@ -2,6 +2,7 @@
 # Credentials, Git history, databases, logs and model caches stay outside.
 **
 !Dockerfile
+!Dockerfile.postgres
 !.dockerignore
 !pyproject.toml
 !uv.lock
