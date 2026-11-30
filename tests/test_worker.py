@@ -16,6 +16,9 @@ def test_refresh_reuses_unchanged_embeddings(monkeypatch, tmp_path, raw_job, now
     index = {"model": semantic.MODEL, "dimensions": 384, "rows": [{"source": row["source"], "source_id": row["source_id"],
         "content_hash": semantic.content_hash(row), "vector": [1.0]+[0.0]*383}]}
     (tmp_path / "embeddings.json").write_text(json.dumps(index))
+    # Eligibility changes must not waste an unchanged embedding or drop its vector.
+    row.update(salary_min="50000", currency="INR", salary_period="annual",
+               location_restrictions=[], status="closed", is_active=False)
     monkeypatch.setattr(semantic, "build_index", lambda *args: pytest.fail("Unchanged index should not regenerate"))
     result = worker.refresh_once(tmp_path, semantic=True)
     assert result["index"]["reused"] and result["feed_cache_used"]

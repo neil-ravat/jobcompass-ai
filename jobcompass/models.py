@@ -25,6 +25,7 @@ class Job:
     timezone_restrictions: list[float] | None
     source_updated_at: datetime | None
     expires_at: datetime | None
+    expiry_state: str
     fetched_at: datetime
     raw_payload: dict
     validation_issues: list[str]

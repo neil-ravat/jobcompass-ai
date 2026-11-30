@@ -33,6 +33,13 @@ access. The API has no Internet egress in this default stack. No backend or
 PostgreSQL host port is published. Network isolation is not application user
 authentication; this configuration is for a single trusted local machine.
 
+This also blocks outbound OpenAI calls from the optional LLM endpoint. Supplying
+an OpenAI key alone cannot enable that endpoint in the default Compose API:
+neither of its networks provides an external route, and no provider key is
+mounted there by default. Missing-key behavior remains safe; a live provider call
+is unverified. Core keyword and local semantic retrieval need no OpenAI access.
+Do not attach the API to the worker's outbound network to work around this limit.
+
 | Service | Database identity / authority | Secret mounts | Persistent access |
 | --- | --- | --- | --- |
 | db | Existing cluster administrator; OS UID/GID 999 | admin only | PostgreSQL volume |

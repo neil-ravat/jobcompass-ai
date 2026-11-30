@@ -1,16 +1,45 @@
 """Measured ranking metrics on an explicitly labeled, fingerprinted corpus."""
 
 import argparse
+import hashlib
 import json
 import math
 from datetime import datetime
 from pathlib import Path
 
 from .search import SearchParams, filter_jobs, rank_jobs
-from .semantic import content_hash, recommend_semantic
+from .semantic import recommend_semantic
+from .freshness import expiry_is_invalid
 from .environment import load_environment
 
 load_environment()
+
+EVALUATION_FINGERPRINT_VERSION = 1
+# Independent of the shorter embedding document: include hard constraints,
+# freshness, full ranking text and the source-date tie breaker.
+EVALUATION_FIELDS = (
+    "source", "source_id", "title", "company", "application_url", "excerpt",
+    "description_html", "categories", "employment_type", "seniority",
+    "location_restrictions", "timezone_restrictions", "remote_type",
+    "salary_min", "salary_max", "currency", "salary_period", "expires_at",
+    "expiry_state", "status", "is_active", "status_checked_at", "source_updated_at",
+)
+
+
+def evaluation_fingerprint(row):
+    """Bind labels to normalized retrieval inputs, never to the embedding cache key."""
+    payload = {field: row.get(field) for field in EVALUATION_FIELDS}
+    payload["invalid_source_expiry"] = expiry_is_invalid(row)
+    payload["fingerprint_version"] = EVALUATION_FINGERPRINT_VERSION
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                                     ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+
+
+def _snapshot_time(value):
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("Evaluation snapshot time must include a timezone")
+    return parsed
 
 
 def precision_at_k(grades, k):
@@ -32,11 +61,16 @@ def evaluate(snapshot, labels, mode="deterministic", k=3):
     if k < 1 or mode not in {"deterministic", "hybrid"}:
         raise ValueError("Invalid evaluation mode or k")
     records = snapshot["records"]
-    actual = {row["source_id"]: content_hash(row) for row in records if row["source"] == labels["source"]}
+    if labels.get("fingerprint_version") != EVALUATION_FINGERPRINT_VERSION:
+        raise ValueError("Evaluation fingerprint version changed; review and relabel before measuring")
+    # A new evaluation clock can change eligibility even when every row is unchanged.
+    as_of = _snapshot_time(snapshot["run_at"])
+    if _snapshot_time(labels.get("snapshot_as_of", "")) != as_of:
+        raise ValueError("Evaluation snapshot time changed; review and relabel before measuring")
+    actual = {row["source_id"]: evaluation_fingerprint(row) for row in records if row["source"] == labels["source"]}
     if len(actual) != len(records) or actual != labels["corpus"]:
         raise ValueError("Evaluation corpus changed; review and relabel before measuring")
     # Evaluate relevance as of this captured snapshot, not a fabricated current status.
-    as_of = datetime.fromisoformat(snapshot["run_at"])
     cases = []
     for case in labels["cases"]:
         relevance = case["relevance"]
@@ -55,6 +89,7 @@ def evaluate(snapshot, labels, mode="deterministic", k=3):
     positive_cases = [case for case in cases if case["has_relevant_jobs"]]
     return {"mode": mode, "k": k, "corpus_size": len(records), "query_count": len(cases),
         "label_source": labels["label_source"], "snapshot_as_of": snapshot["run_at"],
+        "fingerprint_version": EVALUATION_FINGERPRINT_VERSION,
         "macro_precision_at_k": sum(c["precision_at_k"] for c in positive_cases) / len(positive_cases) if positive_cases else None,
         "macro_ndcg_at_k": sum(c["ndcg_at_k"] for c in positive_cases) / len(positive_cases) if positive_cases else None,
         "aggregation": "Macro means include only queries with relevant labeled jobs; negative queries report empty-result correctness separately. Precision divides by k, even when fewer jobs are returned.",

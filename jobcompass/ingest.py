@@ -140,6 +140,9 @@ def _ingest(data_dir: Path, limit=20, max_pages=1, now=None) -> dict:
                 status_errors.append({"source_id": job.source_id, "reason": str(error)})
         if job.expires_at is not None and job.expires_at <= now:
             status = "expired"
+        if job.expiry_state == "invalid" and status == "open":
+            status = "unverified"
+            status_errors.append({"source_id": job.source_id, "reason": "Invalid source expiry; job withheld until a valid status response."})
         row = job.to_record()
         row.update({
             "first_seen_at": old.get("first_seen_at", now.isoformat()),
@@ -153,6 +156,8 @@ def _ingest(data_dir: Path, limit=20, max_pages=1, now=None) -> dict:
         classification = classify_job_freshness(row, now)
         if classification == "expired":
             row.update(status="expired", is_active=False)
+        elif classification == "invalid_timestamp":
+            row.update(status="unverified", is_active=False)
         elif key not in candidates:
             if reconciled:
                 row.update(status="missing_from_feed", is_active=False)

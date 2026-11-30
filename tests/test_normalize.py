@@ -3,6 +3,7 @@ from decimal import Decimal
 import pytest
 
 from jobcompass.normalize import normalize_job
+from jobcompass.freshness import classify_job_freshness
 
 
 def test_preserves_identity_links_nulls_and_raw_data(raw_job, now):
@@ -79,3 +80,29 @@ def test_inverted_salary_range_is_unknown(raw_job, now):
     job = normalize_job(raw_job, now)
     assert job.salary_min is None and job.salary_max is None
     assert job.validation_issues
+
+
+@pytest.mark.parametrize("expiry", ["tomorrow", "", "2026-11-19T00:00:00", True, {}, 10**30])
+def test_malformed_source_expiry_cannot_be_current(raw_job, now, expiry):
+    raw_job["expiryDate"] = expiry
+    row = normalize_job(raw_job, now).to_record()
+    row.update(status="open", is_active=True, status_checked_at=now.isoformat())
+    assert row["expiry_state"] == "invalid" and row["expires_at"] is None
+    assert row["raw_payload"]["expiryDate"] == expiry
+    assert classify_job_freshness(row, now) == "invalid_timestamp"
+    row.pop("expiry_state")  # Existing JSON and PostgreSQL rows must also fail closed.
+    assert classify_job_freshness(row, now) == "invalid_timestamp"
+    row["validation_issues"] = []  # Retained provenance is sufficient for old rows.
+    assert classify_job_freshness(row, now) == "invalid_timestamp"
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_absent_or_null_source_expiry_remains_allowed(raw_job, now, missing):
+    if missing:
+        raw_job.pop("expiryDate")
+    else:
+        raw_job["expiryDate"] = None
+    row = normalize_job(raw_job, now).to_record()
+    row.update(status="open", is_active=True, status_checked_at=now.isoformat())
+    assert row["expiry_state"] == "missing" and row["expires_at"] is None
+    assert classify_job_freshness(row, now) == "current"

@@ -133,6 +133,25 @@ def test_bad_optional_value_does_not_drop_valid_record(tmp_path, monkeypatch, ra
     assert result["records"][0]["validation_issues"]
 
 
+def test_invalid_expiry_is_withheld_and_recovers_after_status_ttl(tmp_path, monkeypatch, raw_job, now):
+    valid = copy.deepcopy(raw_job)
+    raw_job["expiryDate"] = "tomorrow"
+    browse, detail = clients(monkeypatch, raw_job)
+    for instant in (now, now + timedelta(minutes=1)):
+        result = ingest(tmp_path, now=instant)
+        assert result["counts"]["active"] == 0
+        assert result["counts"]["unverified"] == 1
+        assert result["freshness_counts"]["invalid_timestamp"] == 1
+        assert result["status_errors"] and not result["missing_jobs_reconciled"]
+        assert result["records"][0]["raw_payload"]["expiryDate"] == "tomorrow"
+    assert browse.call_count == detail.call_count == 1
+    detail.return_value = valid
+    recovered = ingest(tmp_path, now=now + timedelta(minutes=10))
+    assert recovered["freshness_counts"]["current"] == recovered["counts"]["active"] == 1
+    assert browse.call_count == 1 and detail.call_count == 2
+    assert not recovered["status_errors"]
+
+
 def test_rate_limited_status_stops_run_and_preserves_snapshot(tmp_path, monkeypatch, raw_job, now):
     _, detail = clients(monkeypatch, raw_job)
     ingest(tmp_path, now=now)

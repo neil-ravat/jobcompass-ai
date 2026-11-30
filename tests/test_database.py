@@ -69,6 +69,35 @@ def test_closed_status_and_expiry_are_preserved(db, snapshot):
     assert row["expires_at"] == snapshot["records"][0]["expires_at"]
 
 
+@pytest.mark.parametrize("legacy", [False, True])
+def test_invalid_expiry_survives_sql_round_trip_and_is_withheld(db, snapshot, raw_job, now, legacy):
+    from jobcompass.freshness import classify_job_freshness
+    from jobcompass.search import SearchParams, filter_jobs
+    raw_job["expiryDate"] = "tomorrow"
+    snapshot["records"][0].update(normalize_job(raw_job, now).to_record())
+    if legacy:
+        snapshot["records"][0].pop("expiry_state")
+    database.upsert_snapshot(snapshot, db)
+    records = database.read_snapshot(db)["records"]
+    assert records[0]["raw_payload"]["expiryDate"] == "tomorrow"
+    assert records[0]["expiry_state"] == "invalid"
+    assert classify_job_freshness(records[0], now) == "invalid_timestamp"
+    assert filter_jobs(records, SearchParams(), now) == []
+
+
+def test_legacy_valid_snapshot_import_preserves_embedding_and_provenance(db, snapshot):
+    row = snapshot["records"][0]
+    row.pop("expiry_state")
+    original_hash = content_hash(row)
+    database.upsert_snapshot(snapshot, db)
+    stored = database.read_snapshot(db)["records"][0]
+    assert stored["expiry_state"] == "valid" and "expiry_state" not in row
+    assert content_hash(stored) == original_hash
+    row["expiry_state"] = "missing"  # A supplied contradictory marker is not trusted.
+    with pytest.raises(ValueError, match="provenance"):
+        database.upsert_snapshot(snapshot, db)
+
+
 def test_readiness_uses_postgres_and_matching_vectors(db, snapshot, monkeypatch, now):
     from jobcompass import readiness, semantic
     monkeypatch.setenv("DATABASE_URL", db)

@@ -49,6 +49,10 @@ def upsert_snapshot(snapshot, dsn=None):
     values = []
     for row in snapshot["records"]:
         normalized = normalize_job(row["raw_payload"], datetime.fromisoformat(row["fetched_at"]))
+        # Upgrade this derived field on legacy snapshots without relaxing any
+        # other provenance check or mutating the caller's cached source record.
+        if "expiry_state" not in row:
+            row = {**row, "expiry_state": normalized.expiry_state}
         if any(row.get(key) != value for key, value in normalized.to_record().items()):
             raise ValueError("Stored record differs from its source provenance")
         values.append((row["source"], row["source_id"], row["title"], row["company"], row["application_url"],

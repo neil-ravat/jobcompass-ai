@@ -62,7 +62,7 @@ def normalize_job(raw: dict, fetched_at: datetime) -> Job:
     if low is not None and high is not None and low > high:
         issues.append("salary: minimum exceeds maximum")
         low = high = None
-    return Job(
+    job = Job(
         source="himalayas", source_id=source_id,
         title=text("title", required=True), company=text("companyName", required=True),
         application_url=application_url,
@@ -75,10 +75,13 @@ def normalize_job(raw: dict, fetched_at: datetime) -> Job:
         location_restrictions=optional("locationRestrictions", _locations),
         timezone_restrictions=optional("timezoneRestrictions", _timezones),
         source_updated_at=optional("pubDate", _timestamp),
-        expires_at=optional("expiryDate", _timestamp),
+        expires_at=optional("expiryDate", _timestamp), expiry_state="missing",
         fetched_at=fetched_at.astimezone(timezone.utc), raw_payload=raw,
         validation_issues=issues,
     )
+    if raw.get("expiryDate") is not None:
+        job.expiry_state = "valid" if job.expires_at is not None else "invalid"
+    return job
 
 
 def _salary(value):

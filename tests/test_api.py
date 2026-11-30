@@ -87,6 +87,27 @@ def test_all_unverified_is_not_disguised_as_empty_success(client, tmp_path):
     assert client.get("/jobs").status_code == 503
 
 
+def test_legacy_malformed_expiry_is_withheld_by_api_and_readiness(client, tmp_path):
+    from copy import deepcopy
+    path = tmp_path / "jobs.json"
+    snapshot = json.loads(path.read_text())
+    invalid = deepcopy(snapshot["records"][0])
+    invalid.pop("expiry_state")
+    invalid.update(source_id="test-only-invalid-expiry", expires_at=None)
+    invalid["raw_payload"]["expiryDate"] = "tomorrow"
+    invalid["validation_issues"] = ["expiryDate: invalid value retained in raw_payload"]
+    snapshot["records"].append(invalid)
+    path.write_text(json.dumps(snapshot))
+    for endpoint in ("/jobs", "/recommendations?q=python"):
+        response = client.get(endpoint)
+        assert response.status_code == 200 and response.json()["total"] == 1
+        assert response.json()["items"][0]["source_id"] != invalid["source_id"]
+    snapshot["records"] = [invalid]
+    path.write_text(json.dumps(snapshot))
+    assert client.get("/jobs").status_code == 503
+    assert client.get("/ready").status_code == 503
+
+
 def test_partial_status_failure_remains_visible(client, tmp_path):
     path = tmp_path / "jobs.json"
     snapshot = json.loads(path.read_text())

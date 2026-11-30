@@ -47,6 +47,12 @@ values win. Mounted secret-file values take precedence over plain password/key
 values. Restart the affected process after a credential change. Changing a file
 alone does not rotate an existing PostgreSQL role's password.
 
+Optional OpenAI settings do not grant network access. The default containerized
+API has no external network route and receives no OpenAI secret mount. Live LLM
+calls are therefore unavailable in that configuration, even if a key is present
+elsewhere on the host. This intentional isolation is unchanged; the optional
+endpoint's missing-key response does not block core search.
+
 CI creates its own random credentials in a temporary private directory, uses only
 an isolated internal network and dedicated `jobcompass_test` database, and removes
 its own resources afterward. It never mounts a developer `.env` file, real job

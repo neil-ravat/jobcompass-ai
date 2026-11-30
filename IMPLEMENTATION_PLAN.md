@@ -1,17 +1,17 @@
 # JobCompass implementation status
 
-Current authorized milestone: JTP-JC-6A, bounded container security remediation.
-Preserve the 310-test baseline, PostgreSQL 16 and pgvector, five services, existing
-roles, source cache policies, retrieval and frontend. Keep real application data
-and original private Git checkpoints untouched.
+Current authorized milestone: independent review corrections (IRC1).
+Fail closed on malformed source expiry, including legacy snapshots. Introduce a
+separate evaluation fingerprint covering eligibility and ranking inputs, preserving
+embedding reuse. Do not fabricate or automatically replace relevance labels.
 
-Review supported fixes; patch/remove only justified packages. Test and scan AMD64
-and ARM64 independently. Rehearse startup, isolation, readiness, persistence and
-restore using disposable resources. Keep the HIGH/CRITICAL gate unchanged and
-document residual findings without accepting risks on the owner's behalf.
+Document optional OpenAI unavailability under the default API network isolation.
+Update the recruiter README with architecture, a representative screenshot and
+actual regression evidence. Run the locked suite and targeted regressions against
+isolated databases. Preserve existing source caches, database roles, frontend,
+Docker architecture and the strict HIGH/CRITICAL security gate.
 
-The candidate retains existing public-main ancestry without private JTP commits.
-Audit the current tree and intended history, document already-public historical
-paths separately, and create local checkpoints and a handoff. Stop after the
-release-security assessment. No push, history rewrite, hosted CI dispatch,
-deployment, paid provider calls or feature development is authorized.
+Deliver a concise handoff, local candidate checkpoint, and only changed source
+files with relevant test evidence. Preserve prior review artifacts and private
+checkpoints. Stop after correction verification. No source refresh, broad
+vulnerability remediation, new features, paid calls, external push or deployment.
