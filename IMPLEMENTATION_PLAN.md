@@ -1,17 +1,15 @@
 # JobCompass implementation status
 
-Current authorized milestone: independent review corrections (IRC1).
-Fail closed on malformed source expiry, including legacy snapshots. Introduce a
-separate evaluation fingerprint covering eligibility and ranking inputs, preserving
-embedding reuse. Do not fabricate or automatically replace relevance labels.
+Current authorized milestone: JTP-JC-6D, targeted PostgreSQL zlib security patch.
+IRC1 and the JC6C security assessment are independently accepted and closed.
 
-Document optional OpenAI unavailability under the default API network isolation.
-Update the recruiter README with architecture, a representative screenshot and
-actual regression evidence. Run the locked suite and targeted regressions against
-isolated databases. Preserve existing source caches, database roles, frontend,
-Docker architecture and the strict HIGH/CRITICAL security gate.
+Verify signed official Debian Bookworm metadata, then pin only zlib1g to
+1:1.2.13.dfsg-1+deb12u1. Preserve PostgreSQL 16, pgvector, SCRAM, roles, schema,
+application behavior, source policies and the 351-test baseline. Rebuild/test both
+architectures, rehearse disposable restore/persistence and scan exact final images
+against one current vulnerability database snapshot. Keep the strict gate intact.
 
-Deliver a concise handoff, local candidate checkpoint, and only changed source
-files with relevant test evidence. Preserve prior review artifacts and private
-checkpoints. Stop after correction verification. No source refresh, broad
-vulnerability remediation, new features, paid calls, external push or deployment.
+Document remaining advisories and the unchanged shadow-package update separately.
+Deliver a local checkpoint, handoff and small sanitized evidence bundle. Stop after
+verification. No further package remediation, exceptions, feature development,
+source refresh, publication, hosted CI, deployment or paid calls are authorized.
