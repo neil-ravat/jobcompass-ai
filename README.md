@@ -40,20 +40,20 @@ See the [container runbook](docs/CONTAINERS.md) for readiness, cache reuse and r
 
 ## Verification and security status
 
-The manager-accepted implementation is `b078dfe68208f5fb13efda202ff0d03adcd7bd52`. The publication update changes documentation only.
+The manager-accepted implementation is `79076d4b6387d45972fd3be50bed468e769a1a0a` (OPENSSL1). The publication update changes documentation only.
 
-Actual local verification on 30 November 2026:
+Actual local OPENSSL1 verification on 5 December 2026:
 
 | Check | Result |
 | --- | --- |
 | ARM64, native Docker | 351 passed; 0 failed/errors/skipped; 1 warning |
 | AMD64, emulated on ARM64 | 351 passed; 0 failed/errors/skipped; 1 warning |
 | Database subset, each architecture | 46 real PostgreSQL/pgvector tests, including 38 permission tests |
-| Disposable backup/restore and persistence | Passed on both architectures |
+| Disposable backup/restore and persistence | Historical 30 November pass on both architectures; not rerun for OPENSSL1, whose PostgreSQL image layers are unchanged |
 
-Provider/model calls in regressions are mocked or blocked. These results do not establish live provider operation or recommendation quality. See the [accepted patch handoff](reports/JTP_JC_6D_HANDOFF.md).
+Provider/model calls in regressions are mocked or blocked. These results do not establish live provider operation or recommendation quality. See the [accepted OPENSSL1 handoff](reports/OPENSSL1_HANDOFF.md).
 
-**The last accepted container security gate failed:** 39 distinct HIGH/CRITICAL advisory IDs remained after the targeted zlib fix. The separate [shadow-package finding](docs/security/JTP_JC_6D_SHADOW_NOTE.md) also remains documented. No advisory exception is approved. Source publication is not release-security approval or application deployment.
+**The accepted OPENSSL1 scans on 5 December 2026 still failed the container security gate:** 36 distinct HIGH/CRITICAL advisory IDs remained, representing 134 package-advisory occurrences per architecture, including two CRITICAL occurrences. The OpenSSL patch removed both targeted advisory IDs and six HIGH occurrences per architecture. These are dated local results; hosted outcomes are recorded separately in GitHub Actions. The separate [shadow-package finding](docs/security/JTP_JC_6D_SHADOW_NOTE.md) remains documented and unpatched. No advisory exception is approved. Source publication is not release-security approval or application deployment.
 
 GitHub Actions runs locked tests, disposable PostgreSQL integration, lint, secret/dependency scans and the unchanged strict image gate. See the repository's Actions tab for actual hosted outcomes and [CI documentation](docs/CI.md) for commands and policy.
 
